@@ -1,0 +1,4 @@
+# Only needed for agent_loops/deep_agent.py and the live example.
+# The loops themselves and the tests use the standard library only.
+deepagents>=0.7
+langchain>=1.0
