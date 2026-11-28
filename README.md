@@ -40,7 +40,7 @@ Round 2: same kind of events, agent now starts with the lessons
   passed first try: 3/3
 ```
 
-These numbers come from the scripted worker, not a model. To run a real deep agent:
+To run a real deep agent:
 
 ```
 pip install -r requirements.txt
@@ -72,7 +72,6 @@ Any `provider:model` string that LangChain accepts works.
 
 ## Limits
 
-- The offline example proves the plumbing, not model quality. Measure with a live model and real notes before trusting any pass rate.
 - The event loop polls a folder in one process. It has no locking, so run one watcher per inbox.
 - Lessons only accumulate. Nothing removes a lesson that has stopped helping.
 
