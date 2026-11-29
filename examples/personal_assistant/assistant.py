@@ -221,11 +221,15 @@ RUBRIC = [
               "clashes or tight timing.",
               applies=lambda task: "brief" in task["expect"]),
     Criterion("email_purpose",
-              "The email opens with its purpose, states the date or day the request is about, and "
-              "tells the recipient what happens next or what is asked of them (for example, a "
-              "request to confirm). A date worked out from today's date or found in Sam's files "
-              "counts as a fact, not an invention; times, places or plans that appear nowhere in "
-              "Sam's request or files are inventions and fail.",
+              "Three things, and only these: (1) the first sentence says why the email is being "
+              "sent; (2) the email names the date or day the request is about, in any form, so "
+              "'12 March', 'Saturday' or 'Saturday 5 December' all count and no weekday or year is "
+              "needed; (3) it tells the recipient what happens next or asks them for something, "
+              "such as to confirm. A date worked out from today's date or found in Sam's files "
+              "counts as a fact, and a general next step such as asking for a reply or saying "
+              "Sam will follow up is not an invention. Fail only if one of the three is missing, "
+              "or if it states specific facts (a time, place, price, person or arrangement) that "
+              "appear nowhere in Sam's request or files.",
               "Open every email with its purpose, confirm any date, and say what happens next or "
               "what you're asking the recipient to do.",
               applies=lambda task: "email" in task["expect"]),

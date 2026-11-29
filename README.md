@@ -129,14 +129,14 @@ python -m examples.grader_eval                  # the hand-written grader
 python -m examples.grader_eval --grader both    # compare it with the LangChain judge
 ```
 
-`examples/rubrics/*.jsonl` holds 14 outputs a person labelled pass or fail per criterion: clear passes, clear fails and cases that are easy to get wrong. The script prints how often the grader agrees, each disagreement with the grader's reason, and what it spent. In the first run on Haiku, with 12 examples:
+`examples/rubrics/*.jsonl` holds 15 outputs a person labelled pass or fail per criterion: clear passes, clear fails and cases that are easy to get wrong. The script prints how often the grader agrees, each disagreement with the grader's reason, and what it spent. In the first run on Haiku, with 12 examples:
 
 | Grader | Agrees with the labels | Calls | Input tokens |
 |---|---|---|---|
 | Hand-written (`custom`) | 21 of 24 | 12 | 10,266 |
 | LangChain `openevals` judge | 16 of 24 | 24 | 28,755 |
 
-The LangChain judge was much stricter and failed emails a person would pass. Some of the hand-written grader's three disagreements are arguable: "so Salesforce is live before 7 July" can fairly be read as a promise. Labels are judgments too, and disagreements are where to look. Trust a model-graded criterion's lessons only when it agrees on at least 5 of 6 examples. After `email_purpose` was reworded and the grader was given today's date and the calendar (see the comparison below), the hand-written grader agreed on 20 of 21 judgments across the 14 examples.
+The LangChain judge was much stricter and failed emails a person would pass. Some of the hand-written grader's three disagreements are arguable: "so Salesforce is live before 7 July" can fairly be read as a promise. Labels are judgments too, and disagreements are where to look. Trust a model-graded criterion's lessons only when it agrees on at least 5 of 6 examples. After `email_purpose` was reworded twice, the grader was given today's date and the calendar, and a mislabelled example was fixed, the hand-written grader agreed on 25–26 of 27 judgments across 15 examples, in two runs. `next_step` is now the least reliable criterion: the grader sometimes demands that the email say who acts first, which is stricter than intended. Labels are worth the same scrutiny as grader verdicts: one of the original "good" examples asked about an "integration review" the call notes never mention, and the grader was right to fail it.
 
 ## Comparing the two ways of learning
 
