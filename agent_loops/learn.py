@@ -79,8 +79,15 @@ def tokens(traces: list[dict]) -> dict[str, int]:
     return total
 
 
-def propose_lessons(summary: dict, checks: list[Check], min_share: float = 0.3) -> list[str]:
-    """Lessons for checks that failed first time in at least `min_share` of the runs they applied to."""
+def propose_lessons(summary: dict, checks: list[Check], min_share: float = 0.3,
+                    min_runs: int = 10) -> list[str]:
+    """Lessons for checks that failed first time in at least `min_share` of the runs
+    they applied to, once they've applied to at least `min_runs` runs.
+
+    `min_runs` is the evidence needed before acting: with 3 runs, a single
+    failure is 33%, which is noise. The examples lower it because each round
+    has only a few requests.
+    """
     if not summary["runs"]:
         return []
     by_name = {check.name: check for check in checks}
@@ -88,9 +95,42 @@ def propose_lessons(summary: dict, checks: list[Check], min_share: float = 0.3) 
     for name, count in summary["first_attempt_failures"].items():
         check = by_name.get(name)
         applied = summary.get("checked", {}).get(name, summary["runs"]) or summary["runs"]
-        if check and check.lesson and count / applied >= min_share:
+        if check and check.lesson and applied >= min_runs and count / applied >= min_share:
             lessons.append(check.lesson)
     return lessons
+
+
+def retirement_candidates(traces: list[dict], checks: list[Check], lessons: list[str],
+                          quiet_runs: int = 10) -> list[str]:
+    """Lessons whose check hasn't failed first time in the last `quiet_runs` runs it applied to.
+
+    A quiet check may mean the lesson works, or that the agent no longer needs
+    it. Only removing it and measuring can tell, so these are candidates for a
+    removal test, not lessons to drop.
+    """
+    by_lesson = {c.lesson: c.name for c in checks if c.lesson}
+    candidates = []
+    for lesson in lessons:
+        name = by_lesson.get(lesson)
+        if name is None:
+            continue
+        applied = [t for t in traces if t["attempts"]
+                   and name in t["attempts"][0].get("checked", [name])][-quiet_runs:]
+        if len(applied) >= quiet_runs and not any(
+                f["check"] == name for t in applied for f in t["attempts"][0]["failures"]):
+            candidates.append(lesson)
+    return candidates
+
+
+def remove_lesson(path: str | Path, lesson: str) -> bool:
+    """Remove one lesson from the lessons file. Returns whether it was there."""
+    path = Path(path)
+    if not path.exists():
+        return False
+    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    kept = [line for line in lines if not (line.startswith("- ") and line[2:].strip() == lesson)]
+    path.write_text("".join(kept), encoding="utf-8")
+    return len(kept) != len(lines)
 
 
 def read_lessons(path: str | Path) -> list[str]:

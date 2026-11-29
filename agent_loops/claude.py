@@ -16,6 +16,12 @@ from .agent_loop import ModelStopped, Tool, run_agent_loop
 
 DEFAULT_MODEL = "claude-haiku-5-5"
 
+# Models whose safety classifiers can decline a request; for these, requests
+# turn on server-side fallbacks so a decline is re-run on Anthropic's
+# recommended fallback model instead of failing.
+FALLBACK_MODELS = {"claude-sonnet-5-5", "claude-opus-5-5", "claude-opus-5",
+                   "claude-fable-5-2", "claude-fable-5-1"}
+
 
 def tool_schema(name: str, fn: Tool) -> dict:
     """A tool definition from a function's signature and docstring.
@@ -102,6 +108,9 @@ def claude_model(tools: dict[str, Tool] | None = None, model: str = DEFAULT_MODE
             kwargs["tools"] = schemas
             if tools_disabled:
                 kwargs["tool_choice"] = {"type": "none"}
+        if model in FALLBACK_MODELS:
+            return from_api_response(client.beta.messages.create(
+                **kwargs, betas=["server-side-fallback-2026-07-01"], fallbacks="default"))
         return from_api_response(client.messages.create(**kwargs))
 
     return call
@@ -109,7 +118,9 @@ def claude_model(tools: dict[str, Tool] | None = None, model: str = DEFAULT_MODE
 
 def claude_worker(instructions: str, tools: dict[str, Tool] | None = None,
                   model: str = DEFAULT_MODEL, effort: str = "low",
-                  max_steps: int = 8, client: Any = None) -> Callable[[str], str]:
+                  max_steps: int = 8, client: Any = None,
+                  max_tokens_total: int | None = None,
+                  tool_timeout: float | None = None) -> Callable[[str], str]:
     """A worker (prompt in, text out) that runs the agent loop with Claude.
 
     After each call, `worker.last_run` holds a summary of that run (see
@@ -119,7 +130,8 @@ def claude_worker(instructions: str, tools: dict[str, Tool] | None = None,
     llm = claude_model(tools, model=model, effort=effort, client=client)
 
     def worker(prompt: str) -> str:
-        result = run_agent_loop(llm, tools, prompt, system=instructions, max_steps=max_steps)
+        result = run_agent_loop(llm, tools, prompt, system=instructions, max_steps=max_steps,
+                                max_tokens_total=max_tokens_total, tool_timeout=tool_timeout)
         worker.last_run = run_summary(result)
         return result["answer"]
 
@@ -253,3 +265,66 @@ def claude_analyst(model: str = ANALYST_MODEL, effort: str = "medium", client: A
 
     analyze.calls, analyze.usage = 0, {"input_tokens": 0, "output_tokens": 0}
     return analyze
+
+
+DRAFTER_INSTRUCTIONS = """You review an AI agent's outputs that already passed every existing \
+check, to find what the checks miss.
+
+Look for problems that recur across several outputs and that a reader would care about, which \
+none of the existing checks covers. For each, propose one pass/fail criterion a grader could \
+apply to a single output, with a lesson the agent could follow.
+- Only propose a problem you can show in at least two different outputs. For evidence, quote the \
+output word for word (a short phrase) and give its task_id exactly.
+- Don't propose anything an existing check already covers, and don't use an existing name.
+- Name criteria in snake_case. Questions must be answerable from the output alone.
+- It's fine to propose nothing. List what you considered and set aside in rejected."""
+
+DRAFT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "proposals": {"type": "array", "items": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"}, "question": {"type": "string"},
+                "lesson": {"type": "string"},
+                "evidence": {"type": "array", "items": {
+                    "type": "object",
+                    "properties": {"task_id": {"type": "string"}, "quote": {"type": "string"}},
+                    "required": ["task_id", "quote"], "additionalProperties": False}}},
+            "required": ["name", "question", "lesson", "evidence"],
+            "additionalProperties": False}},
+        "rejected": {"type": "array", "items": {
+            "type": "object",
+            "properties": {"observation": {"type": "string"}, "reason": {"type": "string"}},
+            "required": ["observation", "reason"], "additionalProperties": False}}},
+    "required": ["proposals", "rejected"],
+    "additionalProperties": False,
+}
+
+
+def claude_check_drafter(model: str = ANALYST_MODEL, effort: str = "medium", client: Any = None):
+    """A check drafter (see analyst.draft_checks) backed by Claude, Sonnet 5.5 by default."""
+    import json
+
+    if client is None:
+        import anthropic
+        client = anthropic.Anthropic()
+
+    def draft(outputs: list[dict], existing: list[dict]) -> dict:
+        content = (f"<existing_checks>\n{json.dumps(existing, indent=1)}\n</existing_checks>\n\n"
+                   f"<passed_outputs>\n{json.dumps(outputs, indent=1)}\n</passed_outputs>")
+        response = client.beta.messages.create(
+            model=model, max_tokens=16000, system=DRAFTER_INSTRUCTIONS,
+            messages=[{"role": "user", "content": content}],
+            betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+            output_config={"effort": effort,
+                           "format": {"type": "json_schema", "schema": DRAFT_SCHEMA}})
+        draft.calls += 1
+        _add_usage(draft.usage, response)
+        if response.stop_reason in ("refusal", "max_tokens"):
+            raise ModelStopped("refused" if response.stop_reason == "refusal" else "truncated",
+                               f"The drafter stopped: {response.stop_reason}.")
+        return json.loads(next(b.text for b in response.content if b.type == "text"))
+
+    draft.calls, draft.usage = 0, {"input_tokens": 0, "output_tokens": 0}
+    return draft

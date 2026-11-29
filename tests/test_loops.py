@@ -237,7 +237,7 @@ class LearningTests(unittest.TestCase):
             self.assertEqual(summary["passed_first_try"], 0)
             self.assertEqual(summary["first_attempt_failures"], {"uppercase": 3})
 
-            lessons = learn.propose_lessons(summary, [SHOUT])
+            lessons = learn.propose_lessons(summary, [SHOUT], min_runs=3)
             self.assertEqual(learn.apply_lessons(lessons_file, lessons), [SHOUT.lesson])
             self.assertEqual(learn.apply_lessons(lessons_file, lessons), [])
             self.assertIn(SHOUT.lesson, learn.instructions_with_lessons("Base.", lessons_file))
@@ -304,11 +304,9 @@ class PersonalAssistantCheckTests(unittest.TestCase):
     def task(self, request_id, approvals=()):
         request = next(r for r in self.a.REQUESTS if r["id"] == request_id)
 
-        def worker(prompt):
-            return ""
-        worker.last_run = {"approvals": [{"tool": t, "args": {}, "approved": ok} for t, ok in approvals]}
+        run = {"approvals": [{"tool": t, "args": {}, "approved": ok} for t, ok in approvals]}
         return {"prompt": request["text"], "expect": request["expect"], "workspace": self.ws,
-                "worker": worker, "before": self.a.snapshot(self.ws)}
+                "latest": {"run": run}, "before": self.a.snapshot(self.ws)}
 
     def failures(self, task, output="Files changed: none"):
         from agent_loops.verify import evaluate
@@ -466,7 +464,8 @@ class AppliesTests(unittest.TestCase):
                 lambda p: "x", [email_only], {"prompt": "x", "kind": kind}, max_attempts=1)})
         summary = learn.summarize(trace_runs)
         self.assertEqual(summary["checked"], {"email_ok": 1})
-        self.assertEqual(learn.propose_lessons(summary, [email_only]), ["Fix emails."])  # 1/1, not 1/5
+        self.assertEqual(learn.propose_lessons(summary, [email_only], min_runs=1), ["Fix emails."])  # 1/1, not 1/5
+        self.assertEqual(learn.propose_lessons(summary, [email_only], min_runs=2), [])  # too little evidence
 
 
 class AnalystTests(unittest.TestCase):
@@ -549,3 +548,107 @@ class AnalystTests(unittest.TestCase):
         self.assertEqual((request["fallbacks"], request["betas"]), ("default", ["server-side-fallback-2026-07-01"]))
         self.assertIn("proposed_text", request["output_config"]["format"]["schema"]["required"])
         self.assertIn("# Instructions", request["messages"][0]["content"])
+
+
+class Tier2AgentLoopTests(unittest.TestCase):
+    def test_token_budget_stops_the_run(self):
+        calls = iter(range(100))
+        model = lambda messages: {"content": "working", "usage": {"input_tokens": 600, "output_tokens": 50},
+                                  "tool_calls": [{"name": "noop", "args": {"n": next(calls)}}]}
+        result = run_agent_loop(model, {"noop": lambda n: "ok"}, "go", max_steps=8, max_tokens_total=1000)
+        self.assertEqual((result["stop_reason"], result["steps"], result["answer"]), ("over_budget", 2, "working"))
+
+    def test_slow_tool_times_out_as_an_error(self):
+        import time
+        model = scripted([{"content": "", "tool_calls": [{"name": "slow", "args": {}}]}, {"content": "gave up"}])
+        result = run_agent_loop(model, {"slow": lambda: time.sleep(2) or "late"}, "go", tool_timeout=0.1)
+        self.assertIn("took longer than 0.1s", result["messages"][2]["content"])
+        self.assertTrue(result["messages"][2]["is_error"])
+        self.assertEqual(result["answer"], "gave up")
+
+
+class Tier2VerificationTests(unittest.TestCase):
+    def test_a_warning_alone_still_passes(self):
+        short = Check("short", lambda t, o: "" if len(o) < 4 else "Long.", "Be brief.", blocking=False)
+        result = run_with_verification(lambda p: "HELLO", [SHOUT, short], {"prompt": "x"})
+        self.assertTrue(result["passed"])
+        self.assertEqual(len(result["attempts"]), 1)
+        self.assertEqual(result["warnings"], [{"check": "short", "message": "Long.", "blocking": False}])
+
+    def test_escalation_gets_one_last_try(self):
+        prompts = []
+
+        def strong(prompt):
+            prompts.append(prompt)
+            return "HELLO"
+        result = run_with_verification(lambda p: "hello", [SHOUT], {"prompt": "x"}, max_attempts=2,
+                                       escalate=strong)
+        self.assertTrue(result["passed"] and result["escalated"])
+        self.assertEqual((len(result["attempts"]), result["best_attempt"]), (3, 2))
+        self.assertTrue(result["attempts"][2]["escalated"])
+        self.assertIn("Use capital letters.", prompts[0])
+        unused = run_with_verification(lambda p: "HELLO", [SHOUT], {"prompt": "x"}, escalate=strong)
+        self.assertFalse(unused["escalated"])
+
+    def test_dates_match_in_any_order(self):
+        from examples.followup_email import _mentions_commitments
+        task = {"must_mention": ["12 March", "Friday"]}
+        self.assertEqual(_mentions_commitments(task, "Kickoff is March 12th; questionnaire Friday."), "")
+        self.assertEqual(_mentions_commitments(task, "Kickoff on the 12th of March, by Friday."), "")
+        self.assertIn("12 March", _mentions_commitments(task, "Kickoff on 13 March, by Friday."))
+
+    def test_sonnet_requests_turn_on_fallbacks(self):
+        from agent_loops.claude import claude_worker
+        client = FakeClient([FakeBlock(stop_reason="end_turn", content=[FakeBlock(type="text", text="ok")])])
+        claude_worker("x", model="claude-sonnet-5-5", client=client)("go")
+        self.assertEqual(client.requests[0]["fallbacks"], "default")
+        haiku = FakeClient([FakeBlock(stop_reason="end_turn", content=[FakeBlock(type="text", text="ok")])])
+        claude_worker("x", client=haiku)("go")
+        self.assertNotIn("fallbacks", haiku.requests[0])
+
+
+class Tier2LearningTests(unittest.TestCase):
+    @staticmethod
+    def run_trace(task_id, failed=(), checked=("uppercase",), t=0.0):
+        return {"task_id": task_id, "passed": True, "time": t, "attempts": [
+            {"output": f"out {task_id}", "failures": [{"check": c, "message": c} for c in failed],
+             "checked": list(checked)}]}
+
+    def test_quiet_lessons_are_candidates_and_can_be_removed(self):
+        quiet = [self.run_trace(f"r{n}") for n in range(4)]
+        self.assertEqual(learn.retirement_candidates(quiet, [SHOUT], [SHOUT.lesson], quiet_runs=4), [SHOUT.lesson])
+        noisy = quiet[:3] + [self.run_trace("r4", failed=["uppercase"])]
+        self.assertEqual(learn.retirement_candidates(noisy, [SHOUT], [SHOUT.lesson], quiet_runs=4), [])
+        self.assertEqual(learn.retirement_candidates(quiet[:2], [SHOUT], [SHOUT.lesson], quiet_runs=4), [])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "lessons.md"
+            learn.apply_lessons(path, [SHOUT.lesson, "Be kind."])
+            self.assertTrue(learn.remove_lesson(path, SHOUT.lesson))
+            self.assertEqual(learn.read_lessons(path), ["Be kind."])
+
+    def test_traces_since(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "t.jsonl"
+            path.write_text("".join(json.dumps(self.run_trace(f"r{n}", t=float(n))) + "\n" for n in range(5)))
+            self.assertEqual([r["task_id"] for r in traces.load(path, since=3)], ["r3", "r4"])
+
+    def test_drafted_checks_need_verbatim_quotes_from_two_tasks(self):
+        from agent_loops.analyst import draft_checks, write_proposed_checks
+        runs = [self.run_trace(f"r{n}") for n in range(3)]
+        reply = {"proposals": [
+            {"name": "signs_off", "question": "Does it sign off?", "lesson": "Sign off.",
+             "evidence": [{"task_id": "r0", "quote": "out r0"}, {"task_id": "r1", "quote": "out r1"}]},
+            {"name": "invented", "question": "?", "lesson": "",
+             "evidence": [{"task_id": "r0", "quote": "never said"}, {"task_id": "r2", "quote": "out r2"}]},
+            {"name": "uppercase", "question": "?", "lesson": "",
+             "evidence": [{"task_id": "r0", "quote": "out r0"}, {"task_id": "r1", "quote": "out r1"}]}],
+            "rejected": []}
+        drafted = draft_checks(runs, [SHOUT], lambda outputs, existing: reply)
+        self.assertEqual([p["name"] for p in drafted["proposals"]], ["signs_off"])
+        reasons = " ".join(r["reason"] for r in drafted["rejected"])
+        self.assertIn("needs 2", reasons)
+        self.assertIn("already exists", reasons)
+        with tempfile.TemporaryDirectory() as tmp:
+            text = write_proposed_checks(drafted, Path(tmp) / "p.md").read_text()
+            self.assertIn("Criterion('signs_off'", text)
+            self.assertIn('r0: "out r0"', text)

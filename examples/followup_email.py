@@ -20,7 +20,7 @@ import tempfile
 from pathlib import Path
 
 from agent_loops import learn
-from agent_loops.claude import ANALYST_MODEL, DEFAULT_MODEL, claude_analyst, claude_worker
+from agent_loops.claude import ANALYST_MODEL, DEFAULT_MODEL, claude_analyst, claude_check_drafter, claude_worker
 from agent_loops.rubric import Criterion, rubric_checks
 from agent_loops.verify import Check, run_with_verification
 from examples.common import make_grader, proposal_policy, run_rounds
@@ -51,8 +51,22 @@ def _within_length(task: dict, output: str) -> str:
     return "" if words <= limit else f"The email is {words} words. Keep it to {limit} or fewer."
 
 
+DATE_FIRST = re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(January|February|March|April|"
+                        r"May|June|July|August|September|October|November|December)\b", re.I)
+MONTH_FIRST = re.compile(r"\b(January|February|March|April|May|June|July|August|September|"
+                         r"October|November|December)\s+(\d{1,2})(?:st|nd|rd|th)?\b", re.I)
+
+
+def normalize_dates(text: str) -> str:
+    """Write every date as "12 March": "March 12", "12th March" and "12th of March" all match."""
+    text = MONTH_FIRST.sub(lambda m: f"{m.group(2)} {m.group(1)}", text)
+    return DATE_FIRST.sub(lambda m: f"{m.group(1)} {m.group(2)}", text)
+
+
 def _mentions_commitments(task: dict, output: str) -> str:
-    missing = [item for item in task.get("must_mention", []) if item.lower() not in output.lower()]
+    written = normalize_dates(output).lower()
+    missing = [item for item in task.get("must_mention", [])
+               if normalize_dates(item).lower() not in written]
     return "" if not missing else "The email leaves out: " + "; ".join(missing) + "."
 
 
@@ -110,8 +124,9 @@ def _no_invented_facts(task: dict, output: str) -> str:
 
 CHECKS = [
     Check("has_subject", _has_subject, "Start every email with a 'Subject:' line."),
-    Check("within_length", _within_length,
-          "Keep emails to 120 words at most. Use the count_words tool on the draft before answering."),
+    Check("within_length", _within_length,  # a warning: a few words over isn't worth rejecting
+          "Keep emails to 120 words at most. Use the count_words tool on the draft before answering.",
+          blocking=False),
     Check("mentions_commitments", _mentions_commitments,
           "Restate every commitment, date, amount and name from the call notes exactly as written."),
     Check("no_placeholders", _no_placeholders,
@@ -241,6 +256,15 @@ def run(argv: list[str] | None = None) -> dict:
     parser.add_argument("--analyst-model", default=ANALYST_MODEL)
     parser.add_argument("--proposals", choices=["ask", "yes", "no"], default="ask",
                         help="how the analyst's proposals are approved (default: ask)")
+    parser.add_argument("--escalate-model", metavar="MODEL",
+                        help="a stronger model for one last try when the worker's attempts fail, "
+                             "e.g. claude-sonnet-5-5")
+    parser.add_argument("--suggest-checks", action="store_true",
+                        help="at the end, have a model propose new checks into proposed_checks.md")
+    parser.add_argument("--min-runs", type=int, default=2,
+                        help="runs a check must apply to before it can become a lesson")
+    parser.add_argument("--patience", type=int, default=1,
+                        help="stop after this many rounds without beating the best training score")
     parser.add_argument("--no-holdout", action="store_true", help="skip the held-out calls")
     parser.add_argument("--rounds", type=int, default=3,
                         help="most rounds to run; stops early once a round passes first try")
@@ -257,9 +281,11 @@ def run(argv: list[str] | None = None) -> dict:
           + (f"  |  grader: {args.grader} on {args.grader_model}" if grade else "")
           + f"  |  learning: {args.learn}  |  files in {work}")
 
-    def make_worker():
+    def make_worker(model: str | None = None):
         instructions = learn.instructions_with_lessons(
             instructions_file.read_text(encoding="utf-8"), lessons_file)
+        if model:
+            return claude_worker(instructions, tools={"count_words": count_words}, model=model)
         if args.offline:
             return lambda prompt: scripted_worker(instructions + "\n\n" + prompt)
         if args.deep_agent:
@@ -269,12 +295,16 @@ def run(argv: list[str] | None = None) -> dict:
 
     def start(round_number: int, which: str):
         # Loop 1 runs inside the worker; loop 2 (verification) wraps it here.
-        return lambda payload: run_with_verification(make_worker(), checks, build_task(payload))
+        escalate = make_worker(args.escalate_model) if args.escalate_model else None
+        return lambda payload: run_with_verification(make_worker(), checks, build_task(payload),
+                                                     escalate=escalate)
 
     return run_rounds(
         work=work, train=CALLS, holdout=[] if args.no_holdout else HELDOUT_CALLS, start=start,
         checks=checks, learn_mode=args.learn, lessons_file=lessons_file,
         instructions_file=instructions_file, grade=grade, rounds=args.rounds,
+        min_runs=args.min_runs, patience=args.patience,
+        draft=claude_check_drafter(args.analyst_model) if args.suggest_checks else None,
         analyze=claude_analyst(args.analyst_model) if args.learn == "analyst" else None,
         approve_proposal=proposal_policy(args.proposals))
 

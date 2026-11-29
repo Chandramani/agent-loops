@@ -164,3 +164,77 @@ def _find_section(text: str, heading: str) -> tuple[int, int, int] | None:
                        len(text))
             return h.start(), h.end(), end
     return None
+
+
+# ---- drafting new checks ------------------------------------------------------
+#
+# Lessons and edits can only fix what some check already catches. A drafter
+# reads outputs that passed every check and looks for recurring problems no
+# check covers, then proposes new rubric criteria. Nothing is added
+# automatically: a person reads proposed_checks.md and copies what's worth
+# keeping into the rubric, which then needs its own labelled examples.
+
+Draft = Callable[[list[dict], list[dict]], dict]
+
+
+def passed_outputs(traces: list[dict]) -> list[dict]:
+    """The final output of each run that passed: [{"task_id", "output"}]."""
+    found = []
+    for t in traces:
+        passing = [a for a in t["attempts"]
+                   if not [f for f in a["failures"] if f.get("blocking", True)]]
+        if t.get("passed") and passing:
+            found.append({"task_id": t["task_id"], "output": passing[-1]["output"]})
+    return found
+
+
+def draft_checks(traces: list[dict], checks: list, draft: Draft, min_tasks: int = 2,
+                 sample: int = 8) -> dict | None:
+    """Ask the drafter for new criteria, keeping only those with real, quoted evidence.
+
+    Evidence counts only if its quote appears word for word in that task's
+    output, and a proposal needs evidence from `min_tasks` different tasks.
+    Returns {"proposals", "rejected"}, or None when there's nothing to read.
+    """
+    outputs = passed_outputs(traces)[-sample:]
+    if len(outputs) < min_tasks:
+        return None
+    existing = [{"name": c.name, "lesson": c.lesson} for c in checks]
+    result = draft(outputs, existing)
+    by_task = {o["task_id"]: o["output"] for o in outputs}
+    names = {c.name for c in checks}
+    proposals, rejected = [], list(result.get("rejected", []))
+    for proposal in result.get("proposals", []):
+        evidence = [e for e in proposal.get("evidence", [])
+                    if e.get("quote") and e["quote"] in by_task.get(e.get("task_id"), "")]
+        tasks = {e["task_id"] for e in evidence}
+        if proposal.get("name") in names:
+            rejected.append({"observation": proposal.get("name", ""),
+                             "reason": "A check with this name already exists."})
+        elif len(tasks) < min_tasks:
+            rejected.append({"observation": f"{proposal.get('name', '')}: {proposal.get('question', '')}",
+                             "reason": f"{len(tasks)} task(s) with a verbatim quote; needs {min_tasks}."})
+        else:
+            proposals.append({**proposal, "evidence": evidence})
+    return {"proposals": proposals, "rejected": rejected}
+
+
+def write_proposed_checks(drafted: dict, path: str | Path) -> Path:
+    """proposed_checks.md: each criterion with its evidence and code to paste into the rubric."""
+    lines = ["# Proposed new checks", "",
+             "Problems a model found in outputs that passed every existing check. Review each one: "
+             "if it's real and worth checking, copy the criterion into the example's RUBRIC and add "
+             "labelled examples for it to examples/rubrics/ before trusting it.", ""]
+    for p in drafted["proposals"]:
+        lines += [f"## {p['name']}", "", f"Question: {p['question']}", "", "Evidence:"]
+        lines += [f"- {e['task_id']}: \"{e['quote']}\"" for e in p["evidence"]]
+        lines += ["", "```python",
+                  f"Criterion({p['name']!r},\n          {p['question']!r},\n          {p.get('lesson', '')!r}),",
+                  "```", ""]
+    if not drafted["proposals"]:
+        lines += ["No proposal had verbatim evidence from enough different requests.", ""]
+    lines += ["## Not proposed", ""]
+    lines += [f"- {r.get('observation', '')}: {r.get('reason', '')}" for r in drafted["rejected"]] or ["- None"]
+    path = Path(path)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return path

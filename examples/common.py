@@ -38,6 +38,7 @@ def describe(result: dict) -> str:
     skills = sorted({s for r in runs for s in r.get("skills_read", [])})
     asked = [f"{a['tool']}:{'yes' if a['approved'] else 'no'}" for a in runs[-1].get("approvals", [])]
     return (f"passed={result['passed']} attempts={len(result['attempts'])}"
+            + (" (escalated)" if result.get("escalated") else "")
             + (f" ({result['stop_reason']})" if not result["passed"] else "")
             + (f"  first attempt failed: {', '.join(first)}" if first else "")
             + (f"  tools: {', '.join(tools)}" if tools else "")
@@ -48,7 +49,8 @@ def describe(result: dict) -> str:
 def run_rounds(*, work: Path, train: list[dict], holdout: list[dict],
                start: Callable[[int, str], Callable[[dict], dict]], checks: list,
                learn_mode: str, lessons_file: Path, instructions_file: Path,
-               analyze=None, approve_proposal=None, grade=None, rounds: int = 3) -> dict:
+               analyze=None, approve_proposal=None, grade=None, rounds: int = 3,
+               min_runs: int = 2, patience: int = 1, draft=None) -> dict:
     """Rounds of: handle the training requests as events, score the held-out ones, learn.
 
     `start(round_number, "train" | "heldout")` sets up a worker for that set and
@@ -57,9 +59,20 @@ def run_rounds(*, work: Path, train: list[dict], holdout: list[dict],
     learned from, so their first-try rate shows whether learning generalises.
     `learn_mode` is "lessons" (pre-written lessons chosen by data) or
     "analyst" (a model proposes an edit to the instructions; a person approves).
+
+    It stops when every training request passes first time, after `rounds`,
+    or after `patience` rounds that don't beat the best training score so far.
+    In lessons mode, a lesson whose check has gone quiet is tested by running
+    the held-out requests without it, and removed only if they do no worse.
+    Requests that still fail after every attempt are written to review/.
+    With `draft` (a check drafter), a model reads the outputs that passed and
+    proposes new rubric criteria for problems no check caught, into
+    proposed_checks.md, for a person to review.
     """
     inbox, report = work / "inbox", {"learn": learn_mode, "rounds": [], "changes": []}
     previous: list[dict] = []
+    all_train: list[dict] = []
+    best, stale = -1.0, 0
     for number in range(1, rounds + 1):
         print(f"Round {number}: " + ("requests arrive as events (loop 3), each verified (loop 2)"
                                      if number == 1 else "the same requests, after learning"))
@@ -88,27 +101,67 @@ def run_rounds(*, work: Path, train: list[dict], holdout: list[dict],
             "heldout": [learn.summarize(held)["passed_first_try"], len(held)] if held else None,
             "tokens": used, "failure_rates": learn.first_try_failure_rates(this_round)})
         previous = this_round
+        all_train += this_round
         if not summary["runs"]:
             print("No request was handled. Stopping.")
             break
+        rate = summary["passed_first_try"] / summary["runs"]
+        stale = 0 if rate > best else stale + 1
+        best = max(best, rate)
         if summary["passed_first_try"] == summary["runs"]:
             print("Every training request passed on the first attempt. Nothing left to learn.")
             break
         if number == rounds:
             print(f"Stopped after {rounds} rounds.")
             break
+        if number > 1 and stale >= patience:
+            print(f"No round beat the best training score ({best:.0%}) for {stale} round(s). "
+                  f"Stopping: more of the same learning isn't helping.")
+            break
         if learn_mode == "lessons":
             print("Learning (loop 4): pre-written lessons for checks that keep failing")
-            added = learn.apply_lessons(lessons_file, learn.propose_lessons(summary, checks))
+            added = learn.apply_lessons(
+                lessons_file, learn.propose_lessons(summary, checks, min_runs=min_runs))
             print("".join(f"  + {lesson}\n" for lesson in added).rstrip("\n")
-                  or "  (no new lessons: the failures are already covered or too rare)")
-            report["changes"].append({"round": number, "lessons": added})
+                  or "  (no new lessons: the failures are already covered, too rare, "
+                     f"or seen in fewer than {min_runs} runs)")
+            retired = _retirement_test(number, all_train, checks, lessons_file, holdout,
+                                       start, inbox, work, held, 2 * min_runs)
+            report["changes"].append({"round": number, "lessons": added, "retired": retired})
         else:
             _analyst_step(number, this_round, instructions_file, analyze, approve_proposal,
                           work, report)
+    if draft is not None and all_train:
+        _draft_checks(all_train, checks, draft, work, report)
     if analyze is not None:
         report["analyst_usage"] = dict(analyze.usage)
     return report
+
+
+def _retirement_test(number, all_train, checks, lessons_file, holdout, start, inbox, work,
+                     held, quiet_runs) -> list[str]:
+    """Test one quiet lesson: rerun the held-out requests without it, keep it out only
+    if they do no worse. Returns the lessons removed."""
+    current = learn.read_lessons(lessons_file)
+    candidates = learn.retirement_candidates(all_train, checks, current, quiet_runs=quiet_runs)
+    if not candidates or not holdout or not held:
+        return []
+    lesson = candidates[0]
+    print(f"Retirement test: '{lesson}' has gone quiet; held-out requests without it:")
+    saved = lessons_file.read_text(encoding="utf-8")
+    learn.remove_lesson(lessons_file, lesson)
+    without = _run_set(work / f"retire-{number}.jsonl", inbox, f"r{number}x", holdout,
+                       start(number, "retire"), learn.read_lessons(lessons_file), indent="    ")
+    with_rate = learn.summarize(held)["passed_first_try"]
+    without_rate = learn.summarize(without)["passed_first_try"]
+    if without_rate >= with_rate:
+        print(f"  removed: {without_rate}/{len(without)} first try without it, "
+              f"{with_rate}/{len(held)} with it")
+        return [lesson]
+    lessons_file.write_text(saved, encoding="utf-8")
+    print(f"  kept: {without_rate}/{len(without)} first try without it, "
+          f"{with_rate}/{len(held)} with it")
+    return []
 
 
 def _run_set(trace_file: Path, inbox: Path, tag: str, requests: list[dict],
@@ -123,15 +176,47 @@ def _run_set(trace_file: Path, inbox: Path, tag: str, requests: list[dict],
         result = handle(payload)
         traces.record(trace_file, payload["id"], result, lessons=in_force)
         print(f"{indent}{payload['id']}: {describe(result)}")
+        for failure in result.get("warnings", []):
+            print(f"{indent}    ~ warning, {failure['check']}: {failure['message']}")
         if not result["passed"]:
             for failure in result["attempts"][result["best_attempt"]]["failures"]:
                 print(f"{indent}    - {failure['check']}: {failure['message']}")
+            _to_review(trace_file.parent / "review", f"{tag}-{payload['id']}", payload, result)
 
     events.run_once(inbox, {"request": on_request})
     for error_file in sorted((inbox / "failed").glob("*.error.txt")):
         print(f"{indent}FAILED {error_file.name}: {error_file.read_text().strip()}")
         error_file.rename(error_file.with_suffix(".seen"))
     return traces.load(trace_file)
+
+
+def _draft_checks(all_train, checks, draft, work, report) -> None:
+    print("Drafting checks: a model looks for problems no check caught in outputs that passed")
+    drafted = analyst.draft_checks(all_train, checks, draft)
+    if drafted is None:
+        print("  (too few passing outputs to read)")
+        return
+    path = analyst.write_proposed_checks(drafted, work / "proposed_checks.md")
+    for p in drafted["proposals"]:
+        print(f"  ? {p['name']}: {p['question']}")
+    if not drafted["proposals"]:
+        print("  (nothing with verbatim evidence from two or more requests)")
+    print(f"  for review: {path}")
+    report["proposed_checks"] = [p["name"] for p in drafted["proposals"]]
+    report["drafter_usage"] = dict(draft.usage)
+
+
+def _to_review(folder: Path, name: str, payload: dict, result: dict) -> None:
+    """A request that failed every attempt goes to a person, with what was tried."""
+    folder.mkdir(exist_ok=True)
+    best = result["attempts"][result["best_attempt"]]
+    lines = [f"# Needs review: {payload['id']}", "", "## Request", "",
+             payload.get("text") or payload.get("notes", ""), "",
+             f"## Best attempt ({result['best_attempt'] + 1} of {len(result['attempts'])}"
+             + (", escalated" if best.get("escalated") else "") + ")", "", "```", best["output"],
+             "```", "", "## Still failing", ""]
+    lines += [f"- {f['check']}: {f['message']}" for f in best["failures"]]
+    (folder / f"{name}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def _analyst_step(number, this_round, instructions_file, analyze, approve_proposal, work, report):

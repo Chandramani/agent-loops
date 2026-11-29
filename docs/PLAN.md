@@ -8,7 +8,8 @@
   - The built-in delete tool is named `delete`, not `delete_file`.
   - The example lives in `examples/personal_assistant/` (run it with `python -m examples.personal_assistant`).
 - **Done since:** the model rubric grader (custom and LangChain), the grader eval, the analyst step, held-out requests and the learning comparison. 44 tests pass.
-- **Not done:** the rest of Tier 2.
+- **Tier 2 done:** token budget and tool timeout; warning checks, escalation to a stronger model, review folder and date matching; plateau stop, minimum runs, trace time window, lesson retirement tested on held-out requests, and drafted checks. 53 tests pass.
+- **Changes from the plan:** the examples use `min_runs=2`, not 3, because some checks apply to only 2 requests per round. Drafted checks come from outputs that *passed*, not ones that failed, because failures already have a check; the point is problems no check catches.
 
 ## Context
 

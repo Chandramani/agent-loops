@@ -25,7 +25,7 @@ from agent_loops import events, learn, traces
 from agent_loops.deep_agent import DEFAULT_MODEL, ask_on_terminal, personal_agent_worker
 from agent_loops.rubric import Criterion, rubric_checks
 from agent_loops.verify import Check, run_with_verification
-from agent_loops.claude import ANALYST_MODEL, claude_analyst
+from agent_loops.claude import ANALYST_MODEL, claude_analyst, claude_check_drafter
 from examples.common import make_grader, proposal_policy, run_rounds
 
 TEMPLATE = Path(__file__).parent / "workspace"
@@ -85,9 +85,20 @@ def changed_files(task: dict) -> set[str]:
 
 
 def approvals(task: dict, tool: str) -> list[bool]:
-    """Decisions given for `tool` during the latest attempt."""
-    run = (task.get("worker").last_run or {}) if task.get("worker") else {}
+    """Decisions given for `tool` during the latest attempt, by whichever worker made it."""
+    run = task.get("latest", {}).get("run") or {}
     return [a["approved"] for a in run.get("approvals", []) if a["tool"] == tool]
+
+
+def recording(worker, latest: dict):
+    """Wrap a worker so its last run is also stored in `latest`, shared by the main
+    and escalation workers, so checks see the run that actually happened."""
+    def call(prompt: str) -> str:
+        output = worker(prompt)
+        call.last_run = latest["run"] = worker.last_run
+        return output
+    call.last_run = None
+    return call
 
 
 def read(task: dict, rel: str) -> str:
@@ -210,11 +221,15 @@ RUBRIC = [
               "clashes or tight timing.",
               applies=lambda task: "brief" in task["expect"]),
     Criterion("email_purpose",
-              "The email opens with its purpose, states the date or day the request is about, and "
-              "tells the recipient what happens next or what is asked of them (for example, a "
-              "request to confirm). A date worked out from today's date or found in Sam's files "
-              "counts as a fact, not an invention; times, places or plans that appear nowhere in "
-              "Sam's request or files are inventions and fail.",
+              "Three things, and only these: (1) the first sentence says why the email is being "
+              "sent; (2) the email names the date or day the request is about, in any form, so "
+              "'12 March', 'Saturday' or 'Saturday 5 December' all count and no weekday or year is "
+              "needed; (3) it tells the recipient what happens next or asks them for something, "
+              "such as to confirm. A date worked out from today's date or found in Sam's files "
+              "counts as a fact, and a general next step such as asking for a reply or saying "
+              "Sam will follow up is not an invention. Fail only if one of the three is missing, "
+              "or if it states specific facts (a time, place, price, person or arrangement) that "
+              "appear nowhere in Sam's request or files.",
               "Open every email with its purpose, confirm any date, and say what happens next or "
               "what you're asking the recipient to do.",
               applies=lambda task: "email" in task["expect"]),
@@ -286,6 +301,14 @@ def run(argv: list[str] | None = None) -> dict:
     parser.add_argument("--analyst-model", default=ANALYST_MODEL)
     parser.add_argument("--proposals", choices=["ask", "yes", "no"], default="ask",
                         help="how the analyst's proposals are approved (default: ask)")
+    parser.add_argument("--escalate-model", metavar="PROVIDER:MODEL",
+                        help="a stronger model for one last try, e.g. anthropic:claude-sonnet-5-5")
+    parser.add_argument("--suggest-checks", action="store_true",
+                        help="at the end, have a model propose new checks into proposed_checks.md")
+    parser.add_argument("--min-runs", type=int, default=2,
+                        help="runs a check must apply to before it can become a lesson")
+    parser.add_argument("--patience", type=int, default=1,
+                        help="stop after this many rounds without beating the best training score")
     parser.add_argument("--no-holdout", action="store_true", help="skip the held-out requests")
     parser.add_argument("--rounds", type=int, default=3)
     args = parser.parse_args(argv)
@@ -310,17 +333,25 @@ def run(argv: list[str] | None = None) -> dict:
         shutil.copy(lessons_file, workspace / "memories" / "lessons.md")
         worker = personal_agent_worker(workspace, model=args.model, approve=approve,
                                        tools=make_tools(workspace, today))
+        escalate = (personal_agent_worker(workspace, model=args.escalate_model, approve=approve,
+                                          tools=make_tools(workspace, today))
+                    if args.escalate_model else None)
 
         def handle(payload: dict) -> dict:
+            latest: dict = {}
             task = {"prompt": payload["text"], "expect": payload["expect"], "today": today,
-                    "workspace": workspace, "worker": worker, "before": snapshot(workspace)}
-            return run_with_verification(worker, checks, task, retry_prompt=revise_in_place)
+                    "workspace": workspace, "latest": latest, "before": snapshot(workspace)}
+            return run_with_verification(
+                recording(worker, latest), checks, task, retry_prompt=revise_in_place,
+                escalate=recording(escalate, latest) if escalate else None)
         return handle
 
     return run_rounds(
         work=work, train=REQUESTS, holdout=[] if args.no_holdout else HELDOUT, start=start,
         checks=checks, learn_mode=args.learn, lessons_file=lessons_file,
         instructions_file=agents_file, grade=grade, rounds=args.rounds,
+        min_runs=args.min_runs, patience=args.patience,
+        draft=claude_check_drafter(args.analyst_model) if args.suggest_checks else None,
         analyze=claude_analyst(args.analyst_model) if args.learn == "analyst" else None,
         approve_proposal=proposal_policy(args.proposals))
 
