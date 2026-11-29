@@ -6,7 +6,12 @@ event, such as {"type": "call_notes", "payload": {...}}. A webhook receiver for
 a chat tool or a ticket system would write the same files.
 
 Handled events move to done/. Events that fail, or have no handler, move to
-failed/ with the reason alongside, so nothing is processed twice or lost.
+failed/ with the reason alongside, so nothing is processed twice or lost. An
+event whose name is already taken in done/ or failed/ gets a numbered name
+rather than replacing the earlier one.
+
+Writers should create each event under another name (e.g. `.tmp`) and rename it
+to `.json` when complete, so a half-written file is never picked up.
 """
 from __future__ import annotations
 
@@ -26,7 +31,9 @@ def run_once(inbox: str | Path, handlers: dict[str, Handler]) -> dict:
     failed.mkdir(parents=True, exist_ok=True)
     counts = {"done": 0, "failed": 0}
 
-    for path in sorted(inbox.glob("*.json"), key=lambda p: (p.stat().st_mtime, p.name)):
+    for path in sorted(inbox.glob("*.json"), key=_age):
+        if not path.exists():  # taken by someone else since the listing
+            continue
         try:
             event = json.loads(path.read_text(encoding="utf-8"))
             handler = handlers.get(event.get("type", ""))
@@ -34,14 +41,39 @@ def run_once(inbox: str | Path, handlers: dict[str, Handler]) -> dict:
                 raise LookupError(f"No handler for event type {event.get('type')!r}")
             handler(event.get("payload", {}))
         except Exception as error:  # one bad event must not stop the rest
-            (failed / (path.stem + ".error.txt")).write_text(
-                f"{type(error).__name__}: {error}\n", encoding="utf-8")
-            path.rename(failed / path.name)
+            target = _move(path, failed)
+            if target is not None:
+                target.with_suffix(".error.txt").write_text(
+                    f"{type(error).__name__}: {error}\n", encoding="utf-8")
             counts["failed"] += 1
         else:
-            path.rename(done / path.name)
+            _move(path, done)
             counts["done"] += 1
     return counts
+
+
+def _age(path: Path) -> tuple[float, str]:
+    try:
+        return path.stat().st_mtime, path.name
+    except OSError:  # vanished between the listing and the sort
+        return float("inf"), path.name
+
+
+def _move(path: Path, folder: Path) -> Path | None:
+    """Move `path` into `folder` without overwriting an earlier file of the same name.
+
+    Returns the new path, or None if the move failed. A failed move is left for
+    the next pass instead of stopping this one.
+    """
+    target, n = folder / path.name, 1
+    while target.exists():
+        target = folder / f"{path.stem}.{n}{path.suffix}"
+        n += 1
+    try:
+        path.rename(target)
+    except OSError:
+        return None
+    return target
 
 
 def watch(inbox: str | Path, handlers: dict[str, Handler], interval: float = 5.0) -> None:

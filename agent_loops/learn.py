@@ -17,28 +17,78 @@ from .verify import Check
 
 
 def summarize(traces: list[dict]) -> dict:
-    """Pass rates and how often each check failed on the first attempt."""
+    """Pass rates and how often each check failed on the first attempt.
+
+    `checked` counts the runs where each check applied. Traces written before
+    attempts recorded "checked" count every run for every check that failed.
+    """
     runs = len(traces)
     first_try = sum(1 for t in traces if t["attempts"] and not t["attempts"][0]["failures"])
     first_attempt_failures = Counter(
         failure["check"] for t in traces if t["attempts"]
         for failure in t["attempts"][0]["failures"])
+    checked = Counter(name for t in traces if t["attempts"]
+                      for name in t["attempts"][0].get("checked", []))
+    for name in first_attempt_failures:
+        if name not in checked:  # older traces: assume it applied to every run
+            checked[name] = runs
     return {"runs": runs,
             "passed": sum(1 for t in traces if t["passed"]),
             "passed_first_try": first_try,
             "average_attempts": sum(len(t["attempts"]) for t in traces) / runs if runs else 0.0,
-            "first_attempt_failures": dict(first_attempt_failures.most_common())}
+            "first_attempt_failures": dict(first_attempt_failures.most_common()),
+            "checked": dict(checked)}
+
+
+def first_try_failure_rates(traces: list[dict]) -> dict[str, float]:
+    """For each check, the share of runs it applied to where it failed first time."""
+    summary = summarize(traces)
+    rates = {name: 0.0 for name in summary["checked"]}
+    for name, count in summary["first_attempt_failures"].items():
+        rates[name] = count / max(summary["checked"].get(name, summary["runs"]), 1)
+    return rates
+
+
+def compare(before: list[dict], after: list[dict]) -> dict[str, dict]:
+    """First-try failure rate per check, before and after: {check: {"before", "after"}}."""
+    old, new = first_try_failure_rates(before), first_try_failure_rates(after)
+    return {name: {"before": old.get(name, 0.0), "after": new.get(name, 0.0)}
+            for name in sorted(set(old) | set(new))}
+
+
+def regressions(before: list[dict], after: list[dict], min_share: float = 0.3) -> list[str]:
+    """Checks that rarely failed first time before, and often do after.
+
+    A rise from below `min_share` to at least `min_share` usually means a
+    change to the agent's instructions, such as new lessons, broke something
+    that used to work. This only reports; it changes nothing.
+    """
+    if not before or not after:
+        return []
+    return [name for name, rate in compare(before, after).items()
+            if rate["before"] < min_share <= rate["after"]]
+
+
+def tokens(traces: list[dict]) -> dict[str, int]:
+    """Total tokens across every attempt that recorded a worker run."""
+    total = {"input_tokens": 0, "output_tokens": 0}
+    for trace in traces:
+        for attempt in trace["attempts"]:
+            for key in total:
+                total[key] += ((attempt.get("run") or {}).get("usage") or {}).get(key, 0)
+    return total
 
 
 def propose_lessons(summary: dict, checks: list[Check], min_share: float = 0.3) -> list[str]:
-    """Lessons for checks that failed first time in at least `min_share` of runs."""
+    """Lessons for checks that failed first time in at least `min_share` of the runs they applied to."""
     if not summary["runs"]:
         return []
     by_name = {check.name: check for check in checks}
     lessons = []
     for name, count in summary["first_attempt_failures"].items():
         check = by_name.get(name)
-        if check and check.lesson and count / summary["runs"] >= min_share:
+        applied = summary.get("checked", {}).get(name, summary["runs"]) or summary["runs"]
+        if check and check.lesson and count / applied >= min_share:
             lessons.append(check.lesson)
     return lessons
 
