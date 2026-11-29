@@ -22,6 +22,7 @@ Every run ends with a stop reason:
     empty_answer  the model finished without tools but said nothing
     step_limit    no answer by the last step, even when asked to answer now
     stuck         the same tool call repeated, or tool errors kept coming
+    over_budget   the run used more tokens than `max_tokens_total`
     refused       the model declined (raised as ModelStopped by the adapter)
     truncated     the model hit its output cap (raised as ModelStopped)
 """
@@ -29,6 +30,8 @@ from __future__ import annotations
 
 import inspect
 import json
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from typing import Callable
 
 Model = Callable[..., dict]
@@ -54,12 +57,23 @@ class ModelStopped(RuntimeError):
 
 def run_agent_loop(model: Model, tools: dict[str, Tool], task: str,
                    system: str = "", max_steps: int = 8,
-                   raise_on_failure: bool = False) -> dict:
+                   raise_on_failure: bool = False,
+                   max_tokens_total: int | None = None,
+                   tool_timeout: float | None = None) -> dict:
     """Run the loop.
 
     Returns {"answer", "messages", "steps", "stop_reason", "usage"}. With
     `raise_on_failure`, a step limit raises StepLimitReached instead, as the
     loop did before stop reasons existed.
+
+    `max_tokens_total` caps input plus output tokens across all steps. Steps
+    count calls, a budget counts cost: a run that keeps re-reading a long
+    context can be expensive in few steps. When it's spent, the run stops
+    with "over_budget" and whatever answer the last step gave.
+
+    `tool_timeout` (seconds) bounds each tool call. A call that runs longer
+    goes back to the model as an error. Python can't kill a thread, so the
+    slow call keeps running in the background until it returns.
     """
     messages: list[dict] = []
     if system:
@@ -85,6 +99,7 @@ def run_agent_loop(model: Model, tools: dict[str, Tool], task: str,
             return finish("", step, stopped.reason)
         for key in usage:
             usage[key] += (reply.get("usage") or {}).get(key, 0)
+        spent = usage["input_tokens"] + usage["output_tokens"]
 
         calls = [{**call, "id": call.get("id") or f"call_{step}_{n}"}
                  for n, call in enumerate(reply.get("tool_calls") or [])]
@@ -93,11 +108,13 @@ def run_agent_loop(model: Model, tools: dict[str, Tool], task: str,
 
         if not calls:
             return finish(text, step, "answered" if text.strip() else "empty_answer")
+        if max_tokens_total is not None and spent >= max_tokens_total:
+            return finish(text, step, "over_budget")
         if final:
             return finish(text, step, "step_limit")
 
         for call in calls:
-            content, is_error = _run_tool(tools, call)
+            content, is_error = _run_tool(tools, call, tool_timeout)
             messages.append({"role": "tool", "tool_call_id": call["id"],
                              "name": call.get("name", ""), "content": content,
                              "is_error": is_error})
@@ -123,16 +140,26 @@ def _accepts_tools_disabled(model: Model) -> bool:
     return any(p.name == "tools_disabled" or p.kind is p.VAR_KEYWORD for p in params)
 
 
-def _run_tool(tools: dict[str, Tool], call: dict) -> tuple[str, bool]:
+def _run_tool(tools: dict[str, Tool], call: dict,
+              timeout: float | None = None) -> tuple[str, bool]:
     """Run one tool call and return (text, is_error).
 
-    Errors go back to the model as text so it can recover.
+    Errors, including a timeout, go back to the model as text so it can recover.
     """
     name = call.get("name")
     tool = tools.get(name) if name else None
     if tool is None:
         return f"Error: unknown tool {name!r}. Available: {', '.join(sorted(tools))}", True
+    args = call.get("args") or {}
     try:
-        return str(tool(**(call.get("args") or {}))), False
+        if timeout is None:
+            return str(tool(**args)), False
+        pool = ThreadPoolExecutor(max_workers=1)
+        try:
+            return str(pool.submit(tool, **args).result(timeout=timeout)), False
+        finally:
+            pool.shutdown(wait=False)  # don't wait for a call that timed out
+    except FutureTimeout:
+        return f"Error: {name} took longer than {timeout:g}s and was abandoned.", True
     except Exception as error:
         return f"Error: {type(error).__name__}: {error}", True

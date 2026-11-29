@@ -25,9 +25,12 @@ def record(path: str | Path, task_id: str, result: dict,
         handle.write(json.dumps(entry) + "\n")
 
 
-def load(path: str | Path) -> list[dict]:
+def load(path: str | Path, since: float | None = None) -> list[dict]:
+    """Every run in the trace file, or only those recorded at or after `since`
+    (a Unix time), so old behaviour stops counting once the agent has changed."""
     path = Path(path)
     if not path.exists():
         return []
     with path.open(encoding="utf-8") as handle:
-        return [json.loads(line) for line in handle if line.strip()]
+        runs = [json.loads(line) for line in handle if line.strip()]
+    return runs if since is None else [r for r in runs if r.get("time", 0) >= since]
