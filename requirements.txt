@@ -1,4 +1,7 @@
-# Only needed for agent_loops/deep_agent.py and the live example.
-# The loops themselves and the tests use the standard library only.
-deepagents>=0.7
-langchain>=1.0
+# The loops and most tests use the standard library only.
+anthropic>=2.14             # agent_loops/claude.py: worker, grader and analyst
+# For agent_loops/deep_agent.py, examples.personal_assistant and --deep-agent:
+deepagents>=0.7.43
+langchain>=1.5
+langchain-anthropic>=1.7    # "anthropic:..." model strings
+openevals>=0.2.5            # agent_loops/langchain_grader.py (--grader langchain)
