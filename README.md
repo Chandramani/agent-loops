@@ -27,7 +27,7 @@ export ANTHROPIC_API_KEY=...
 python -m examples.followup_email
 ```
 
-The example turns sales call notes into follow-up emails. The notes are written the way reps type them: shorthand, out of order, with four to seven commitments each. Three calls arrive as events, a Claude agent writes each email, and seven rule checks verify it:
+The example turns sales call notes into follow-up emails. The notes are written the way reps type them: shorthand, out of order, with four to seven commitments each. Three calls arrive as events, a Claude agent writes each email, and eight rule checks verify it:
 
 | Check | Fails when the email |
 |---|---|
@@ -36,6 +36,7 @@ The example turns sales call notes into follow-up emails. The notes are written 
 | `mentions_commitments` | leaves out any date, amount, name or commitment from the notes |
 | `no_placeholders` | contains a bracketed placeholder like `[Your name]` |
 | `plain_text` | uses Markdown (bold, headings, backticks, links), which many mail clients show as raw symbols |
+| `signoff_names_sender` | ends without the seller's name in the sign-off, such as a bare "Best regards" |
 | `asks_a_question` | doesn't ask the buyer anything, so nothing invites a reply |
 | `no_invented_facts` | states a date, weekday, amount or full name that isn't in the notes |
 
@@ -120,16 +121,17 @@ How it decides when to act and when to stop:
 - **Minimum evidence.** A check must have applied to at least `--min-runs` runs before it can become a lesson. The library default is 10; the examples use 2, because each round has only a few requests. `traces.load(path, since=...)` drops old traces, so behaviour from before a change stops counting.
 - **Plateau.** It stops after `--patience` rounds that don't beat the best training score, as well as when every training request passes first time.
 - **Retiring lessons.** A lesson whose check hasn't failed in recent runs is tested by running the held-out requests without it. It's removed only if they do no worse. In one live run, Haiku went straight back to writing "[Your name]" once the placeholder lesson was removed, and the lesson was kept.
-- **Drafting new checks.** With `--suggest-checks`, a model reads outputs that passed every check and proposes rubric criteria for problems none of them caught. They go into `proposed_checks.md` as ready-to-paste code, each backed by word-for-word quotes from at least two different outputs. In one live run it found that several emails ended on a bare "Best regards" with no name. A person decides what to adopt, and an adopted criterion needs labelled examples before it's trusted. Each round also runs held-out requests the loop never learns from. They're the honest test of whether learning carries over to new requests.
+- **Drafting new checks.** With `--suggest-checks`, a model reads outputs that passed every check and proposes rubric criteria for problems none of them caught. They go into `proposed_checks.md` as ready-to-paste code, each backed by word-for-word quotes from at least two different outputs. In one live run it found that several emails ended on a bare "Best regards" with no name; that became the `signoff_names_sender` check, written as a rule rather than a rubric criterion because it has a right answer. A person decides what to adopt, and an adopted criterion needs labelled examples before it's trusted. Each round also runs held-out requests the loop never learns from. They're the honest test of whether learning carries over to new requests.
 
 ## Checking the grader
 
 ```
 python -m examples.grader_eval                  # the hand-written grader
 python -m examples.grader_eval --grader both    # compare it with the LangChain judge
+python -m examples.grader_eval --repeat 3       # stable, not just right once
 ```
 
-`examples/rubrics/*.jsonl` holds 15 outputs a person labelled pass or fail per criterion: clear passes, clear fails and cases that are easy to get wrong. The script prints how often the grader agrees, each disagreement with the grader's reason, and what it spent. In the first run on Haiku, with 12 examples:
+`examples/rubrics/*.jsonl` holds 19 outputs a person labelled pass or fail per criterion: clear passes, clear fails and cases that are easy to get wrong. The script prints how often the grader agrees, each disagreement with the grader's reason, and what it spent. In the first run on Haiku, with 12 examples:
 
 | Grader | Agrees with the labels | Calls | Input tokens |
 |---|---|---|---|
@@ -137,6 +139,14 @@ python -m examples.grader_eval --grader both    # compare it with the LangChain 
 | LangChain `openevals` judge | 16 of 24 | 24 | 28,755 |
 
 The LangChain judge was much stricter and failed emails a person would pass. Some of the hand-written grader's three disagreements are arguable: "so Salesforce is live before 7 July" can fairly be read as a promise. Labels are judgments too, and disagreements are where to look. Trust a model-graded criterion's lessons only when it agrees on at least 5 of 6 examples. After `email_purpose` was reworded twice, the grader was given today's date and the calendar, and a mislabelled example was fixed, the hand-written grader agreed on 25–26 of 27 judgments across 15 examples, in two runs. `next_step` is now the least reliable criterion: the grader sometimes demands that the email say who acts first, which is stricter than intended. Labels are worth the same scrutiny as grader verdicts: one of the original "good" examples asked about an "integration review" the call notes never mention, and the grader was right to fail it.
+
+**Making it stable.** A grader can be right once and wrong the next time on the same email, so `--repeat 3` runs the check three times. A criterion is trusted only if it meets the bar in every run, and verdicts that changed between runs are listed as unstable. On the 15-example set, three runs gave `next_step` 4, 5 and 5 of 6, `tone` 5, 6 and 5, and `clear_commitments` 5 of 6 every time. Three changes fixed it:
+
+- **Say what passes, what fails and what doesn't count.** The grader failed "I'll share the guide tomorrow" for not naming an owner, treated the buyer's own deadline as a commitment, and wanted every later step listed. Each criterion now spells those cases out ("'I' in an email signed by the seller names the seller", "the buyer's requirements and events are not commitments", "a stated action with its owner is enough").
+- **Reason before deciding.** The grader's reply listed the verdict before its explanation, and it sometimes argued itself into "this passes" after already writing `pass: false`. A `reasoning` field now comes first in the reply schema ([agent_loops/rubric.py](agent_loops/rubric.py)), so it decides after thinking. That alone turned one stable wrong verdict right.
+- **Four borderline examples**, each testing one of those rules. Writing them exposed two mistakes in my own labels, which the grader got right: an email that promised a note the call never mentioned, and one whose next step was clear despite a generic closing line.
+
+Result: 171 of 171 verdicts agreed with the labels across three runs of 19 examples (57 calls, about $0.02), with none unstable. Reasoning first also made the grader stricter about the personal-assistant brief, until that criterion said what counts as a clash.
 
 ## Comparing the two ways of learning
 
@@ -190,7 +200,7 @@ The analyst cost about 4,000 input tokens per proposal on Sonnet 5.5, small next
 - Escalating the personal assistant to Sonnet goes through LangChain, which doesn't send the server-side refusal fallbacks the hand-written Claude adapter sends for Sonnet 5.5.
 - A tool call that times out keeps running in the background, because Python can't stop a thread.
 - The held-out sets are small (3 requests each), so one request changes the rate by a third. They show direction, not a measurement.
-- The grader's labelled set is 12 examples. That's enough to catch a badly worded criterion, not to measure a grader precisely.
+- The grader's labelled set is 19 examples. That's enough to catch a badly worded criterion and an unstable one, not to measure a grader precisely; three runs that all agree are not proof it will agree on new emails.
 - Model-graded criteria vary between runs. The same email can pass in one run and fail in the next.
 
 ## Tests

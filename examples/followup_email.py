@@ -29,14 +29,34 @@ INSTRUCTIONS_FILE = Path(__file__).parent / "followup_instructions.md"
 
 # Questions a rule can't answer, for the model grader (loop 2).
 RUBRIC = [
+    # Each question says what passes, what fails and what doesn't count, because a
+    # grader left to guess varies from run to run on the same email.
     Criterion("clear_commitments",
-              "Every commitment in the email says who will do it and by when, where the notes give that.",
+              "Every commitment the notes give an owner and a date for is stated in the email with "
+              "that owner and date. A commitment is something a party agreed to do. 'I' or 'we' in "
+              "an email signed by the seller names the seller as owner, and 'you' names the buyer. "
+              "The buyer's own requirements, constraints and scheduled events (a budget freeze, a "
+              "kickoff, a review starting on a date) are not commitments and need no owner. Fail only if a commitment "
+              "with an owner or date in the notes leaves it out or blurs it, for example with "
+              "passive voice ('will be sent') or 'soon'. A date as loose as the notes' own "
+              "('by the end of next week') is fine.",
               "For every commitment, say who does it and by when."),
     Criterion("next_step",
-              "Someone who wasn't on the call could tell from the email alone what happens next and who acts first.",
+              "A reader who wasn't on the call can tell what happens next and who acts. Either of "
+              "these is enough: the email states at least one concrete upcoming action with its "
+              "owner ('I'll send the guide tomorrow', 'you'll confirm budget by 31 March'), or it "
+              "asks the buyer for a specific reply. When an action is stated, the closing question "
+              "can be about anything. It doesn't need to list every later step, attendee or the "
+              "full sequence. Fail only if no upcoming action has a clear owner and the email ends "
+              "with something general such as 'talk soon' or 'let me know if you have questions'.",
               "Make the very next step and who takes it obvious, without needing the call notes."),
     Criterion("tone",
-              "The tone is warm and professional, and the email promises nothing beyond what the notes say.",
+              "The tone is warm and professional, and the email promises nothing beyond the notes. "
+              "Plain, polite wording counts as professional; fail on tone only if it's curt, pushy, "
+              "overly casual or full of hype. A promise is a commitment or claim the notes don't "
+              "support (extra seats, discounts, results, guarantees, dates). Restating the buyer's "
+              "own requirement or a fact from the notes is not a promise, and leaving out a detail "
+              "is not over-promising.",
               "Keep a warm, professional tone and promise nothing the notes don't."),
 ]
 
@@ -82,6 +102,15 @@ def _plain_text(task: dict, output: str) -> str:
     found = sorted(set(m.group().strip() for m in MARKDOWN.finditer(output)))
     return "" if not found else ("Many mail clients show Markdown as raw symbols. Write plain text, "
                                  "without: " + " ".join(found))
+
+
+def _signoff_names_sender(task: dict, output: str) -> str:
+    """The email ends with a sign-off carrying the seller's name, not a bare 'Best regards'."""
+    seller = task["seller"]
+    closing = [line for line in output.strip().splitlines() if line.strip()][-3:]
+    if any(re.search(r"\b" + re.escape(seller) + r"\b", line) for line in closing):
+        return ""
+    return f"End with a sign-off followed by your name, for example 'Best,' then '{seller}' on the next line."
 
 
 def _asks_a_question(task: dict, output: str) -> str:
@@ -133,6 +162,10 @@ CHECKS = [
           "Never leave bracketed placeholders. Use the names in the notes."),
     Check("plain_text", _plain_text,
           "Write plain text only: no bold, headings, backticks or Markdown links."),
+    Check("signoff_names_sender", _signoff_names_sender,
+          "End every email with a sign-off line followed by the seller's name from the call notes, "
+          "never a bare 'Best regards' with no name.",
+          applies=lambda task: bool(task.get("seller"))),
     Check("asks_a_question", _asks_a_question,
           "End with one direct question to the buyer about the next step."),
     Check("no_invented_facts", _no_invented_facts,
@@ -142,21 +175,21 @@ CHECKS = [
 # Call notes as a rep types them: shorthand, out of order. Every fact the
 # email must restate appears in the notes exactly as the check expects it.
 CALLS = [
-    {"id": "priya", "contact": "Priya",
+    {"id": "priya", "contact": "Priya", "seller": "Sam",
      "notes": ("Priya Shah, VP Ops @ Acme. Good energy. Raj (IT) needs an SSO demo before "
                "kickoff - book it. Pilot kickoff 12 March, 20 seats. Sam owes the security "
                "questionnaire by Friday. Quoted $48,000/yr, Priya to confirm budget w/ CFO by "
                "31 March."),
      "must_mention": ["SSO demo", "12 March", "20 seats", "security questionnaire", "Friday",
                       "$48,000", "31 March"]},
-    {"id": "tom", "contact": "Tom",
+    {"id": "tom", "contact": "Tom", "seller": "Sam",
      "notes": ("Tom Becker, Head of Enablement, Northwind. Must have Salesforce integration live "
                "before their Q3 kickoff on 7 July. Sam to share the integration guide tomorrow. "
                "Legal review of the MSA starts 2 June, their counsel is Ana Ruiz. 50 seats at "
                "$95 per seat per month discussed, no discount yet."),
      "must_mention": ["Salesforce", "7 July", "integration guide", "tomorrow", "MSA", "2 June",
                       "Ana Ruiz", "50 seats"]},
-    {"id": "lena", "contact": "Lena",
+    {"id": "lena", "contact": "Lena", "seller": "Sam",
      "notes": ("Lena Ortiz, CRO, Globex. Not ready for a pilot - budget freeze until 1 October. "
                "Asked for a case study from a manufacturing customer, Sam to send by Wednesday. "
                "Check-in call booked 15 September. Interested in the forecasting module."),
@@ -168,18 +201,18 @@ CALLS = [
 # Calls the agent is scored on but never learns from, to see whether what it
 # learned from CALLS carries over.
 HELDOUT_CALLS = [
-    {"id": "heldout-marcus", "contact": "Marcus",
+    {"id": "heldout-marcus", "contact": "Marcus", "seller": "Sam",
      "notes": ("Marcus Webb, IT Director, Initech. Worried about data residency - needs EU "
                "hosting confirmed in writing. Sam to send the hosting addendum by Thursday. "
                "Technical deep-dive with their architect booked 9 April. Budget approved for "
                "this quarter."),
      "must_mention": ["hosting addendum", "Thursday", "9 April", "EU"]},
-    {"id": "heldout-aisha", "contact": "Aisha",
+    {"id": "heldout-aisha", "contact": "Aisha", "seller": "Sam",
      "notes": ("Aisha Khan, COO, Umbrella Health. Wants onboarding for 3 regional teams. "
                "Training dates: 14 May and 21 May. Sam to share the onboarding plan by Monday. "
                "Aisha to confirm headcount, about 120 users, by end of next week."),
      "must_mention": ["onboarding plan", "Monday", "14 May", "21 May", "120 users"]},
-    {"id": "heldout-ken", "contact": "Ken",
+    {"id": "heldout-ken", "contact": "Ken", "seller": "Sam",
      "notes": ("Ken Ito, VP Sales, Hooli. Renewal due 30 June. Wants the analytics add-on "
                "priced in. Sam to send a renewal quote with the add-on by Friday. Ken out of "
                "office 2-6 June."),
@@ -190,6 +223,7 @@ HELDOUT_CALLS = [
 def build_task(payload: dict) -> dict:
     return {"prompt": "Write a follow-up email for this call.\n\nCall notes:\n" + payload["notes"],
             "contact": payload.get("contact", ""),
+            "seller": payload.get("seller", ""),
             "notes": payload["notes"],
             "must_mention": payload.get("must_mention", []),
             "max_words": payload.get("max_words", 120)}

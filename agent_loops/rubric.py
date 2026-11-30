@@ -80,7 +80,7 @@ def rubric_checks(criteria: list[Criterion], grade: Grade,
 
 GRADER_INSTRUCTIONS = """You grade an AI agent's work against a rubric.
 
-For each criterion, decide pass or fail:
+For each criterion, first write your reasoning: check the work against each part of the criterion, including what it says does and doesn't count. Then decide pass or fail from that reasoning:
 - Pass only if the work fully meets the criterion. If you have to stretch to say yes, it fails.
 - Judge only what the criterion asks. Other problems don't affect it.
 - For a fail, the gap says exactly what is missing or wrong, in one or two sentences the agent \
@@ -95,10 +95,16 @@ def grader_prompt(task: dict, output: str, criteria: list[Criterion]) -> str:
 
 
 def verdict_schema(criteria: list[Criterion]) -> dict:
-    """JSON schema for the grader's reply: {criterion: {"pass", "gap"}}."""
+    """JSON schema for the grader's reply: {criterion: {"reasoning", "pass", "gap"}}.
+
+    "reasoning" comes first on purpose: a model writes fields in order, and one
+    that states its verdict before reasoning tends to argue for a verdict it has
+    already committed to, even when its own reasoning then contradicts it.
+    """
     verdict = {"type": "object",
-               "properties": {"pass": {"type": "boolean"}, "gap": {"type": "string"}},
-               "required": ["pass", "gap"], "additionalProperties": False}
+               "properties": {"reasoning": {"type": "string"}, "pass": {"type": "boolean"},
+                              "gap": {"type": "string"}},
+               "required": ["reasoning", "pass", "gap"], "additionalProperties": False}
     return {"type": "object",
             "properties": {c.name: verdict for c in criteria},
             "required": [c.name for c in criteria],
