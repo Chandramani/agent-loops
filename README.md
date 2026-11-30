@@ -200,3 +200,5 @@ python -m unittest discover -s tests
 ```
 
 The tests make no API calls. The Claude adapter is tested against a fake client, and the personal assistant's checks against hand-built workspaces. One test needs LangChain installed and is skipped otherwise.
+
+GitHub Actions runs them on every push to main and every pull request ([.github/workflows/tests.yml](.github/workflows/tests.yml)): once with nothing installed, to prove the loops need only the standard library, and once with `requirements.txt` on Python 3.11 and 3.13. No API key or secret is needed.
