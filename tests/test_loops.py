@@ -680,3 +680,50 @@ class Tier2LearningTests(unittest.TestCase):
             text = write_proposed_checks(drafted, Path(tmp) / "p.md").read_text()
             self.assertIn("Criterion('signs_off'", text)
             self.assertIn('r0: "out r0"', text)
+
+
+class ComparisonTests(unittest.TestCase):
+    def report(self, first, last):
+        """A report whose held-out calls a, b, c pass as given in the first and last rounds."""
+        def calls(passes):
+            return {c: {"passed_first_try": p, "failed": [] if p else ["x"]}
+                    for c, p in zip("abc", passes)}
+        return {"rounds": [
+            {"round": 1, "heldout_calls": calls(first), "tokens": {"input_tokens": 100, "output_tokens": 10},
+             "heldout_tokens": {"input_tokens": 50, "output_tokens": 5}},
+            {"round": 2, "heldout_calls": calls(last), "tokens": {"input_tokens": 100, "output_tokens": 10},
+             "heldout_tokens": None}],
+            "grader_usage": {"input_tokens": 1000, "output_tokens": 100},
+            "analyst_usage": {"input_tokens": 4000, "output_tokens": 1000}}
+
+    def test_outcomes_pair_first_and_last_round(self):
+        from examples.compare_learning import outcomes
+        self.assertEqual(outcomes(self.report([1, 0, 0], [1, 1, 0])),
+                         {"a": (1, 1), "b": (0, 1), "c": (0, 0)})
+
+    def test_bootstrap_effects_and_difference(self):
+        from examples.compare_learning import bootstrap, outcomes
+        lessons = [outcomes(self.report([0, 0, 0], [0, 0, 0]))] * 3  # no learning
+        analyst = [outcomes(self.report([0, 0, 0], [1, 1, 1]))] * 3  # learns everything
+        result = bootstrap({"lessons": lessons, "analyst": analyst}, samples=200)
+        self.assertEqual(result["calls"], 3)
+        self.assertEqual(result["effect"]["lessons"]["point"], 0)
+        self.assertEqual(result["effect"]["analyst"]["point"], 1)
+        self.assertEqual(result["analyst_minus_lessons"]["ci95"], [1, 1])
+
+    def test_bootstrap_interval_spans_zero_when_runs_disagree(self):
+        from examples.compare_learning import bootstrap, outcomes
+        mixed = [outcomes(self.report([0, 0, 0], [1, 1, 1])), outcomes(self.report([1, 1, 1], [0, 0, 0]))]
+        flat = [outcomes(self.report([0, 0, 0], [0, 0, 0]))] * 2
+        result = bootstrap({"lessons": flat, "analyst": mixed}, samples=500)
+        low, high = result["analyst_minus_lessons"]["ci95"]
+        self.assertLess(low, 0)
+        self.assertGreater(high, 0)
+
+    def test_cost_splits_agent_grader_and_analyst(self):
+        from examples.compare_learning import cost
+        result = cost(self.report([0], [0]), "claude-haiku-5-5", "claude-haiku-5-5", "claude-sonnet-5-5")
+        self.assertEqual(result["tokens"]["agent"], {"input_tokens": 250, "output_tokens": 25})
+        self.assertAlmostEqual(result["usd"]["analyst"], (4000 * 2 + 1000 * 10) / 1e6)
+        self.assertAlmostEqual(result["usd"]["total"], sum(
+            result["usd"][k] for k in ("agent", "grader", "analyst")))

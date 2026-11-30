@@ -99,7 +99,13 @@ def run_rounds(*, work: Path, train: list[dict], holdout: list[dict],
         report["rounds"].append({
             "round": number, "train": [summary["passed_first_try"], summary["runs"]],
             "heldout": [learn.summarize(held)["passed_first_try"], len(held)] if held else None,
-            "tokens": used, "failure_rates": learn.first_try_failure_rates(this_round)})
+            # Per held-out call, so comparisons can resample calls rather than rounds.
+            "heldout_calls": {t["task_id"]: {
+                "passed_first_try": bool(t["attempts"]) and not t["attempts"][0]["failures"],
+                "failed": [f["check"] for f in t["attempts"][0]["failures"]] if t["attempts"] else []}
+                for t in held},
+            "tokens": used, "heldout_tokens": learn.tokens(held) if held else None,
+            "failure_rates": learn.first_try_failure_rates(this_round)})
         previous = this_round
         all_train += this_round
         if not summary["runs"]:
@@ -135,6 +141,8 @@ def run_rounds(*, work: Path, train: list[dict], holdout: list[dict],
         _draft_checks(all_train, checks, draft, work, report)
     if analyze is not None:
         report["analyst_usage"] = dict(analyze.usage)
+    if grade is not None:
+        report["grader_usage"] = dict(grade.usage)
     return report
 
 

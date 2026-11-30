@@ -1,0 +1,3906 @@
+{
+ "rounds": 3,
+ "runs": {
+  "lessons": [
+   {
+    "report": {
+     "learn": "lessons",
+     "rounds": [
+      {
+       "round": 1,
+       "train": [
+        0,
+        3
+       ],
+       "heldout": [
+        0,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "plain_text",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-aisha": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "asks_a_question"
+         ]
+        },
+        "heldout-daniel": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-mei": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text",
+          "asks_a_question"
+         ]
+        },
+        "heldout-omar": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "asks_a_question"
+         ]
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text",
+          "asks_a_question"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "no_placeholders",
+          "plain_text",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "asks_a_question"
+         ]
+        },
+        "heldout-ravi": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-nina": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        }
+       },
+       "tokens": {
+        "input_tokens": 8620,
+        "output_tokens": 3980
+       },
+       "heldout_tokens": {
+        "input_tokens": 19558,
+        "output_tokens": 11205
+       },
+       "failure_rates": {
+        "has_subject": 0.3333333333333333,
+        "within_length": 0.3333333333333333,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.6666666666666666,
+        "plain_text": 0.0,
+        "signoff_names_sender": 0.6666666666666666,
+        "asks_a_question": 1.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      },
+      {
+       "round": 2,
+       "train": [
+        2,
+        3
+       ],
+       "heldout": [
+        10,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-aisha": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ken": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-sofia": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-daniel": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-mei": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-omar": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ravi": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-nina": {
+         "passed_first_try": true,
+         "failed": []
+        }
+       },
+       "tokens": {
+        "input_tokens": 9200,
+        "output_tokens": 3738
+       },
+       "heldout_tokens": {
+        "input_tokens": 27524,
+        "output_tokens": 9041
+       },
+       "failure_rates": {
+        "has_subject": 0.0,
+        "within_length": 0.0,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.0,
+        "plain_text": 0.0,
+        "signoff_names_sender": 0.3333333333333333,
+        "asks_a_question": 0.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      },
+      {
+       "round": 3,
+       "train": [
+        2,
+        3
+       ],
+       "heldout": [
+        9,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-aisha": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "tone"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-daniel": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-mei": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-omar": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ravi": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-nina": {
+         "passed_first_try": true,
+         "failed": []
+        }
+       },
+       "tokens": {
+        "input_tokens": 7984,
+        "output_tokens": 2963
+       },
+       "heldout_tokens": {
+        "input_tokens": 28339,
+        "output_tokens": 9533
+       },
+       "failure_rates": {
+        "has_subject": 0.0,
+        "within_length": 0.0,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.3333333333333333,
+        "plain_text": 0.0,
+        "signoff_names_sender": 0.3333333333333333,
+        "asks_a_question": 0.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      }
+     ],
+     "changes": [
+      {
+       "round": 1,
+       "lessons": [
+        "End with one direct question to the buyer about the next step.",
+        "Never leave bracketed placeholders. Use the names in the notes.",
+        "End every email with a sign-off line followed by the seller's name from the call notes, never a bare 'Best regards' with no name.",
+        "Start every email with a 'Subject:' line.",
+        "Keep emails to 120 words at most. Use the count_words tool on the draft before answering."
+       ],
+       "retired": []
+      },
+      {
+       "round": 2,
+       "lessons": [],
+       "retired": [
+        "Never leave bracketed placeholders. Use the names in the notes."
+       ]
+      }
+     ],
+     "grader_usage": {
+      "input_tokens": 135737,
+      "output_tokens": 36491
+     }
+    },
+    "outcomes": {
+     "heldout-marcus": [
+      false,
+      true
+     ],
+     "heldout-aisha": [
+      false,
+      true
+     ],
+     "heldout-ken": [
+      false,
+      false
+     ],
+     "heldout-sofia": [
+      false,
+      true
+     ],
+     "heldout-daniel": [
+      false,
+      true
+     ],
+     "heldout-mei": [
+      false,
+      true
+     ],
+     "heldout-omar": [
+      false,
+      true
+     ],
+     "heldout-grace": [
+      false,
+      false
+     ],
+     "heldout-luis": [
+      false,
+      false
+     ],
+     "heldout-hannah": [
+      false,
+      true
+     ],
+     "heldout-ravi": [
+      false,
+      true
+     ],
+     "heldout-nina": [
+      false,
+      true
+     ]
+    },
+    "cost": {
+     "tokens": {
+      "agent": {
+       "input_tokens": 101225,
+       "output_tokens": 40460
+      },
+      "grader": {
+       "input_tokens": 135737,
+       "output_tokens": 36491
+      },
+      "analyst": {}
+     },
+     "usd": {
+      "agent": 0.0303525,
+      "grader": 0.0318192,
+      "analyst": 0.0,
+      "total": 0.062171699999999996
+     }
+    }
+   },
+   {
+    "report": {
+     "learn": "lessons",
+     "rounds": [
+      {
+       "round": 1,
+       "train": [
+        0,
+        3
+       ],
+       "heldout": [
+        0,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-aisha": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "plain_text",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question",
+          "tone"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "plain_text",
+          "signoff_names_sender",
+          "asks_a_question",
+          "tone"
+         ]
+        },
+        "heldout-daniel": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "plain_text",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-mei": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-omar": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "plain_text",
+          "asks_a_question"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-ravi": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-nina": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "plain_text",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        }
+       },
+       "tokens": {
+        "input_tokens": 7511,
+        "output_tokens": 3518
+       },
+       "heldout_tokens": {
+        "input_tokens": 20717,
+        "output_tokens": 10352
+       },
+       "failure_rates": {
+        "has_subject": 0.0,
+        "within_length": 0.0,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 1.0,
+        "plain_text": 0.0,
+        "signoff_names_sender": 1.0,
+        "asks_a_question": 1.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      },
+      {
+       "round": 2,
+       "train": [
+        0,
+        3
+       ],
+       "heldout": [
+        9,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-aisha": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "no_invented_facts"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": false,
+         "failed": [
+          "within_length"
+         ]
+        },
+        "heldout-daniel": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text"
+         ]
+        },
+        "heldout-mei": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-omar": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-grace": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-luis": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-hannah": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ravi": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-nina": {
+         "passed_first_try": true,
+         "failed": []
+        }
+       },
+       "tokens": {
+        "input_tokens": 10867,
+        "output_tokens": 5070
+       },
+       "heldout_tokens": {
+        "input_tokens": 13329,
+        "output_tokens": 8231
+       },
+       "failure_rates": {
+        "has_subject": 0.3333333333333333,
+        "within_length": 0.6666666666666666,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.0,
+        "plain_text": 0.3333333333333333,
+        "signoff_names_sender": 0.0,
+        "asks_a_question": 0.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.3333333333333333,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      },
+      {
+       "round": 3,
+       "train": [
+        3,
+        3
+       ],
+       "heldout": [
+        11,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-aisha": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "no_invented_facts"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-daniel": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-mei": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-omar": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-grace": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-luis": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-hannah": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ravi": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-nina": {
+         "passed_first_try": true,
+         "failed": []
+        }
+       },
+       "tokens": {
+        "input_tokens": 6990,
+        "output_tokens": 3071
+       },
+       "heldout_tokens": {
+        "input_tokens": 25948,
+        "output_tokens": 9120
+       },
+       "failure_rates": {
+        "has_subject": 0.0,
+        "within_length": 0.0,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.0,
+        "plain_text": 0.0,
+        "signoff_names_sender": 0.0,
+        "asks_a_question": 0.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      }
+     ],
+     "changes": [
+      {
+       "round": 1,
+       "lessons": [
+        "Never leave bracketed placeholders. Use the names in the notes.",
+        "End every email with a sign-off line followed by the seller's name from the call notes, never a bare 'Best regards' with no name.",
+        "End with one direct question to the buyer about the next step."
+       ],
+       "retired": []
+      },
+      {
+       "round": 2,
+       "lessons": [
+        "Keep emails to 120 words at most. Use the count_words tool on the draft before answering.",
+        "For every commitment, say who does it and by when.",
+        "Start every email with a 'Subject:' line.",
+        "Write plain text only: no bold, headings, backticks or Markdown links."
+       ],
+       "retired": []
+      }
+     ],
+     "grader_usage": {
+      "input_tokens": 110548,
+      "output_tokens": 29128
+     }
+    },
+    "outcomes": {
+     "heldout-marcus": [
+      false,
+      true
+     ],
+     "heldout-aisha": [
+      false,
+      true
+     ],
+     "heldout-ken": [
+      false,
+      false
+     ],
+     "heldout-sofia": [
+      false,
+      true
+     ],
+     "heldout-daniel": [
+      false,
+      true
+     ],
+     "heldout-mei": [
+      false,
+      true
+     ],
+     "heldout-omar": [
+      false,
+      true
+     ],
+     "heldout-grace": [
+      false,
+      true
+     ],
+     "heldout-luis": [
+      false,
+      true
+     ],
+     "heldout-hannah": [
+      false,
+      true
+     ],
+     "heldout-ravi": [
+      false,
+      true
+     ],
+     "heldout-nina": [
+      false,
+      true
+     ]
+    },
+    "cost": {
+     "tokens": {
+      "agent": {
+       "input_tokens": 85362,
+       "output_tokens": 39362
+      },
+      "grader": {
+       "input_tokens": 110548,
+       "output_tokens": 29128
+      },
+      "analyst": {}
+     },
+     "usd": {
+      "agent": 0.0282172,
+      "grader": 0.025618800000000004,
+      "analyst": 0.0,
+      "total": 0.05383600000000001
+     }
+    }
+   },
+   {
+    "report": {
+     "learn": "lessons",
+     "rounds": [
+      {
+       "round": 1,
+       "train": [
+        0,
+        3
+       ],
+       "heldout": [
+        0,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-aisha": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject",
+          "no_placeholders",
+          "signoff_names_sender",
+          "asks_a_question",
+          "tone"
+         ]
+        },
+        "heldout-daniel": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-mei": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text",
+          "asks_a_question"
+         ]
+        },
+        "heldout-omar": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "asks_a_question"
+         ]
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "asks_a_question"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-ravi": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-nina": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        }
+       },
+       "tokens": {
+        "input_tokens": 7198,
+        "output_tokens": 3575
+       },
+       "heldout_tokens": {
+        "input_tokens": 21433,
+        "output_tokens": 10281
+       },
+       "failure_rates": {
+        "has_subject": 0.3333333333333333,
+        "within_length": 0.0,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 1.0,
+        "plain_text": 0.0,
+        "signoff_names_sender": 1.0,
+        "asks_a_question": 1.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.3333333333333333,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      },
+      {
+       "round": 2,
+       "train": [
+        0,
+        3
+       ],
+       "heldout": [
+        9,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text"
+         ]
+        },
+        "heldout-aisha": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ken": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-sofia": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-daniel": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text"
+         ]
+        },
+        "heldout-mei": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-omar": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "plain_text"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-hannah": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ravi": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-nina": {
+         "passed_first_try": true,
+         "failed": []
+        }
+       },
+       "tokens": {
+        "input_tokens": 9273,
+        "output_tokens": 5725
+       },
+       "heldout_tokens": {
+        "input_tokens": 17534,
+        "output_tokens": 10228
+       },
+       "failure_rates": {
+        "has_subject": 0.0,
+        "within_length": 0.6666666666666666,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.3333333333333333,
+        "plain_text": 0.3333333333333333,
+        "signoff_names_sender": 0.3333333333333333,
+        "asks_a_question": 0.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      },
+      {
+       "round": 3,
+       "train": [
+        2,
+        3
+       ],
+       "heldout": [
+        10,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-aisha": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ken": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-sofia": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-daniel": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-mei": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-omar": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ravi": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-nina": {
+         "passed_first_try": true,
+         "failed": []
+        }
+       },
+       "tokens": {
+        "input_tokens": 9723,
+        "output_tokens": 3916
+       },
+       "heldout_tokens": {
+        "input_tokens": 29647,
+        "output_tokens": 10777
+       },
+       "failure_rates": {
+        "has_subject": 0.0,
+        "within_length": 0.0,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.0,
+        "plain_text": 0.0,
+        "signoff_names_sender": 0.0,
+        "asks_a_question": 0.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.3333333333333333
+       }
+      }
+     ],
+     "changes": [
+      {
+       "round": 1,
+       "lessons": [
+        "Never leave bracketed placeholders. Use the names in the notes.",
+        "End every email with a sign-off line followed by the seller's name from the call notes, never a bare 'Best regards' with no name.",
+        "End with one direct question to the buyer about the next step.",
+        "For every commitment, say who does it and by when.",
+        "Start every email with a 'Subject:' line."
+       ],
+       "retired": []
+      },
+      {
+       "round": 2,
+       "lessons": [
+        "Keep emails to 120 words at most. Use the count_words tool on the draft before answering.",
+        "Write plain text only: no bold, headings, backticks or Markdown links."
+       ],
+       "retired": []
+      }
+     ],
+     "grader_usage": {
+      "input_tokens": 146706,
+      "output_tokens": 37757
+     }
+    },
+    "outcomes": {
+     "heldout-marcus": [
+      false,
+      true
+     ],
+     "heldout-aisha": [
+      false,
+      true
+     ],
+     "heldout-ken": [
+      false,
+      true
+     ],
+     "heldout-sofia": [
+      false,
+      true
+     ],
+     "heldout-daniel": [
+      false,
+      true
+     ],
+     "heldout-mei": [
+      false,
+      true
+     ],
+     "heldout-omar": [
+      false,
+      true
+     ],
+     "heldout-grace": [
+      false,
+      false
+     ],
+     "heldout-luis": [
+      false,
+      false
+     ],
+     "heldout-hannah": [
+      false,
+      true
+     ],
+     "heldout-ravi": [
+      false,
+      true
+     ],
+     "heldout-nina": [
+      false,
+      true
+     ]
+    },
+    "cost": {
+     "tokens": {
+      "agent": {
+       "input_tokens": 94808,
+       "output_tokens": 44502
+      },
+      "grader": {
+       "input_tokens": 146706,
+       "output_tokens": 37757
+      },
+      "analyst": {}
+     },
+     "usd": {
+      "agent": 0.031731800000000004,
+      "grader": 0.0335491,
+      "analyst": 0.0,
+      "total": 0.0652809
+     }
+    }
+   },
+   {
+    "report": {
+     "learn": "lessons",
+     "rounds": [
+      {
+       "round": 1,
+       "train": [
+        0,
+        3
+       ],
+       "heldout": [
+        0,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "plain_text",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-aisha": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question",
+          "tone"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": false,
+         "failed": [
+          "within_length",
+          "no_placeholders",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-daniel": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-mei": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-omar": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "no_placeholders",
+          "plain_text",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "asks_a_question"
+         ]
+        },
+        "heldout-ravi": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-nina": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        }
+       },
+       "tokens": {
+        "input_tokens": 8040,
+        "output_tokens": 3912
+       },
+       "heldout_tokens": {
+        "input_tokens": 21716,
+        "output_tokens": 10646
+       },
+       "failure_rates": {
+        "has_subject": 0.6666666666666666,
+        "within_length": 0.0,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.6666666666666666,
+        "plain_text": 0.0,
+        "signoff_names_sender": 0.6666666666666666,
+        "asks_a_question": 0.6666666666666666,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.3333333333333333,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      },
+      {
+       "round": 2,
+       "train": [
+        1,
+        3
+       ],
+       "heldout": [
+        8,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text"
+         ]
+        },
+        "heldout-aisha": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "tone"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-daniel": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-mei": {
+         "passed_first_try": false,
+         "failed": [
+          "within_length"
+         ]
+        },
+        "heldout-omar": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "plain_text"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-hannah": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ravi": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-nina": {
+         "passed_first_try": true,
+         "failed": []
+        }
+       },
+       "tokens": {
+        "input_tokens": 4503,
+        "output_tokens": 3020
+       },
+       "heldout_tokens": {
+        "input_tokens": 21077,
+        "output_tokens": 10680
+       },
+       "failure_rates": {
+        "has_subject": 0.0,
+        "within_length": 0.3333333333333333,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.0,
+        "plain_text": 0.3333333333333333,
+        "signoff_names_sender": 0.0,
+        "asks_a_question": 0.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      },
+      {
+       "round": 3,
+       "train": [
+        2,
+        3
+       ],
+       "heldout": [
+        8,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-aisha": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ken": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-sofia": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-daniel": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-mei": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-omar": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments"
+         ]
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ravi": {
+         "passed_first_try": false,
+         "failed": [
+          "tone"
+         ]
+        },
+        "heldout-nina": {
+         "passed_first_try": true,
+         "failed": []
+        }
+       },
+       "tokens": {
+        "input_tokens": 11704,
+        "output_tokens": 4107
+       },
+       "heldout_tokens": {
+        "input_tokens": 34850,
+        "output_tokens": 12328
+       },
+       "failure_rates": {
+        "has_subject": 0.0,
+        "within_length": 0.0,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.3333333333333333,
+        "plain_text": 0.0,
+        "signoff_names_sender": 0.3333333333333333,
+        "asks_a_question": 0.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      }
+     ],
+     "changes": [
+      {
+       "round": 1,
+       "lessons": [
+        "Start every email with a 'Subject:' line.",
+        "Never leave bracketed placeholders. Use the names in the notes.",
+        "End every email with a sign-off line followed by the seller's name from the call notes, never a bare 'Best regards' with no name.",
+        "End with one direct question to the buyer about the next step.",
+        "For every commitment, say who does it and by when."
+       ],
+       "retired": []
+      },
+      {
+       "round": 2,
+       "lessons": [
+        "Keep emails to 120 words at most. Use the count_words tool on the draft before answering.",
+        "Write plain text only: no bold, headings, backticks or Markdown links."
+       ],
+       "retired": [
+        "Never leave bracketed placeholders. Use the names in the notes."
+       ]
+      }
+     ],
+     "grader_usage": {
+      "input_tokens": 138500,
+      "output_tokens": 36356
+     }
+    },
+    "outcomes": {
+     "heldout-marcus": [
+      false,
+      true
+     ],
+     "heldout-aisha": [
+      false,
+      true
+     ],
+     "heldout-ken": [
+      false,
+      true
+     ],
+     "heldout-sofia": [
+      false,
+      true
+     ],
+     "heldout-daniel": [
+      false,
+      true
+     ],
+     "heldout-mei": [
+      false,
+      true
+     ],
+     "heldout-omar": [
+      false,
+      false
+     ],
+     "heldout-grace": [
+      false,
+      false
+     ],
+     "heldout-luis": [
+      false,
+      false
+     ],
+     "heldout-hannah": [
+      false,
+      true
+     ],
+     "heldout-ravi": [
+      false,
+      false
+     ],
+     "heldout-nina": [
+      false,
+      true
+     ]
+    },
+    "cost": {
+     "tokens": {
+      "agent": {
+       "input_tokens": 101890,
+       "output_tokens": 44693
+      },
+      "grader": {
+       "input_tokens": 138500,
+       "output_tokens": 36356
+      },
+      "analyst": {}
+     },
+     "usd": {
+      "agent": 0.0325355,
+      "grader": 0.032028,
+      "analyst": 0.0,
+      "total": 0.0645635
+     }
+    }
+   },
+   {
+    "report": {
+     "learn": "lessons",
+     "rounds": [
+      {
+       "round": 1,
+       "train": [
+        0,
+        3
+       ],
+       "heldout": [
+        0,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text",
+          "asks_a_question"
+         ]
+        },
+        "heldout-aisha": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": false,
+         "failed": [
+          "within_length",
+          "no_placeholders",
+          "plain_text",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-daniel": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text",
+          "asks_a_question"
+         ]
+        },
+        "heldout-mei": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-omar": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "plain_text",
+          "asks_a_question"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "asks_a_question"
+         ]
+        },
+        "heldout-ravi": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-nina": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        }
+       },
+       "tokens": {
+        "input_tokens": 10879,
+        "output_tokens": 5289
+       },
+       "heldout_tokens": {
+        "input_tokens": 21039,
+        "output_tokens": 11312
+       },
+       "failure_rates": {
+        "has_subject": 0.0,
+        "within_length": 0.6666666666666666,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 1.0,
+        "plain_text": 0.3333333333333333,
+        "signoff_names_sender": 1.0,
+        "asks_a_question": 1.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.3333333333333333
+       }
+      },
+      {
+       "round": 2,
+       "train": [
+        2,
+        3
+       ],
+       "heldout": [
+        6,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-aisha": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-daniel": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-mei": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject"
+         ]
+        },
+        "heldout-omar": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject",
+          "mentions_commitments"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments"
+         ]
+        },
+        "heldout-ravi": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject"
+         ]
+        },
+        "heldout-nina": {
+         "passed_first_try": true,
+         "failed": []
+        }
+       },
+       "tokens": {
+        "input_tokens": 12842,
+        "output_tokens": 5386
+       },
+       "heldout_tokens": {
+        "input_tokens": 40943,
+        "output_tokens": 13880
+       },
+       "failure_rates": {
+        "has_subject": 0.3333333333333333,
+        "within_length": 0.0,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.0,
+        "plain_text": 0.0,
+        "signoff_names_sender": 0.3333333333333333,
+        "asks_a_question": 0.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      },
+      {
+       "round": 3,
+       "train": [
+        2,
+        3
+       ],
+       "heldout": [
+        9,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-aisha": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "tone"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-daniel": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-mei": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-omar": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ravi": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-nina": {
+         "passed_first_try": true,
+         "failed": []
+        }
+       },
+       "tokens": {
+        "input_tokens": 12684,
+        "output_tokens": 5210
+       },
+       "heldout_tokens": {
+        "input_tokens": 31219,
+        "output_tokens": 10164
+       },
+       "failure_rates": {
+        "has_subject": 0.0,
+        "within_length": 0.0,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.0,
+        "plain_text": 0.0,
+        "signoff_names_sender": 0.3333333333333333,
+        "asks_a_question": 0.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      }
+     ],
+     "changes": [
+      {
+       "round": 1,
+       "lessons": [
+        "Never leave bracketed placeholders. Use the names in the notes.",
+        "End every email with a sign-off line followed by the seller's name from the call notes, never a bare 'Best regards' with no name.",
+        "End with one direct question to the buyer about the next step.",
+        "Keep emails to 120 words at most. Use the count_words tool on the draft before answering.",
+        "Keep a warm, professional tone and promise nothing the notes don't.",
+        "Write plain text only: no bold, headings, backticks or Markdown links."
+       ],
+       "retired": []
+      },
+      {
+       "round": 2,
+       "lessons": [
+        "Start every email with a 'Subject:' line."
+       ],
+       "retired": [
+        "Keep a warm, professional tone and promise nothing the notes don't."
+       ]
+      }
+     ],
+     "grader_usage": {
+      "input_tokens": 144588,
+      "output_tokens": 38532
+     }
+    },
+    "outcomes": {
+     "heldout-marcus": [
+      false,
+      true
+     ],
+     "heldout-aisha": [
+      false,
+      true
+     ],
+     "heldout-ken": [
+      false,
+      false
+     ],
+     "heldout-sofia": [
+      false,
+      true
+     ],
+     "heldout-daniel": [
+      false,
+      true
+     ],
+     "heldout-mei": [
+      false,
+      true
+     ],
+     "heldout-omar": [
+      false,
+      true
+     ],
+     "heldout-grace": [
+      false,
+      false
+     ],
+     "heldout-luis": [
+      false,
+      false
+     ],
+     "heldout-hannah": [
+      false,
+      true
+     ],
+     "heldout-ravi": [
+      false,
+      true
+     ],
+     "heldout-nina": [
+      false,
+      true
+     ]
+    },
+    "cost": {
+     "tokens": {
+      "agent": {
+       "input_tokens": 129606,
+       "output_tokens": 51241
+      },
+      "grader": {
+       "input_tokens": 144588,
+       "output_tokens": 38532
+      },
+      "analyst": {}
+     },
+     "usd": {
+      "agent": 0.0385811,
+      "grader": 0.033724800000000006,
+      "analyst": 0.0,
+      "total": 0.0723059
+     }
+    }
+   }
+  ],
+  "analyst": [
+   {
+    "report": {
+     "learn": "analyst",
+     "rounds": [
+      {
+       "round": 1,
+       "train": [
+        0,
+        3
+       ],
+       "heldout": [
+        0,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-aisha": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question",
+          "tone"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-daniel": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-mei": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text",
+          "asks_a_question"
+         ]
+        },
+        "heldout-omar": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "asks_a_question"
+         ]
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text",
+          "asks_a_question"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "plain_text",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "asks_a_question"
+         ]
+        },
+        "heldout-ravi": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-nina": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        }
+       },
+       "tokens": {
+        "input_tokens": 9196,
+        "output_tokens": 3696
+       },
+       "heldout_tokens": {
+        "input_tokens": 20626,
+        "output_tokens": 10826
+       },
+       "failure_rates": {
+        "has_subject": 0.0,
+        "within_length": 0.3333333333333333,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 1.0,
+        "plain_text": 0.0,
+        "signoff_names_sender": 1.0,
+        "asks_a_question": 1.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.3333333333333333
+       }
+      },
+      {
+       "round": 2,
+       "train": [
+        2,
+        3
+       ],
+       "heldout": [
+        7,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject"
+         ]
+        },
+        "heldout-aisha": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject"
+         ]
+        },
+        "heldout-daniel": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-mei": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject"
+         ]
+        },
+        "heldout-omar": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-grace": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-luis": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-hannah": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ravi": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-nina": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject",
+          "no_invented_facts"
+         ]
+        }
+       },
+       "tokens": {
+        "input_tokens": 8286,
+        "output_tokens": 3016
+       },
+       "heldout_tokens": {
+        "input_tokens": 26668,
+        "output_tokens": 10328
+       },
+       "failure_rates": {
+        "has_subject": 0.3333333333333333,
+        "within_length": 0.0,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.0,
+        "plain_text": 0.0,
+        "signoff_names_sender": 0.0,
+        "asks_a_question": 0.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      },
+      {
+       "round": 3,
+       "train": [
+        1,
+        3
+       ],
+       "heldout": [
+        5,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject"
+         ]
+        },
+        "heldout-aisha": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "tone"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": false,
+         "failed": [
+          "no_invented_facts"
+         ]
+        },
+        "heldout-daniel": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-mei": {
+         "passed_first_try": false,
+         "failed": [
+          "clear_commitments"
+         ]
+        },
+        "heldout-omar": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject"
+         ]
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject",
+          "mentions_commitments"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ravi": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-nina": {
+         "passed_first_try": true,
+         "failed": []
+        }
+       },
+       "tokens": {
+        "input_tokens": 8729,
+        "output_tokens": 3531
+       },
+       "heldout_tokens": {
+        "input_tokens": 34956,
+        "output_tokens": 13070
+       },
+       "failure_rates": {
+        "has_subject": 0.6666666666666666,
+        "within_length": 0.0,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.0,
+        "plain_text": 0.0,
+        "signoff_names_sender": 0.0,
+        "asks_a_question": 0.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      }
+     ],
+     "changes": [
+      {
+       "round": 1,
+       "proposal": "/var/folders/75/r12nw0t12wddkzf77yv0n5hc0000gn/T/agent-loops-lhteypsa/proposal-round1.md",
+       "approved": true,
+       "issues": [
+        "no_placeholders, signoff_names_sender",
+        "asks_a_question"
+       ],
+       "text": "Ending the email: - Never use bracketed placeholders. If the notes don't give your name, sign off with 'Best,' then 'Sam' on the next line. - Include exactly one direct question about the next step (e.g. 'Does Thursday work for a quick call?'), phrased with a question mark, ideally just before the sign-off. - Keep the email to 120 words or fewer."
+      },
+      {
+       "round": 2,
+       "proposal": "/var/folders/75/r12nw0t12wddkzf77yv0n5hc0000gn/T/agent-loops-lhteypsa/proposal-round2.md",
+       "approved": false,
+       "issues": [],
+       "text": ""
+      }
+     ],
+     "analyst_usage": {
+      "input_tokens": 3150,
+      "output_tokens": 826
+     },
+     "grader_usage": {
+      "input_tokens": 124800,
+      "output_tokens": 33318
+     }
+    },
+    "outcomes": {
+     "heldout-marcus": [
+      false,
+      false
+     ],
+     "heldout-aisha": [
+      false,
+      true
+     ],
+     "heldout-ken": [
+      false,
+      false
+     ],
+     "heldout-sofia": [
+      false,
+      false
+     ],
+     "heldout-daniel": [
+      false,
+      true
+     ],
+     "heldout-mei": [
+      false,
+      false
+     ],
+     "heldout-omar": [
+      false,
+      false
+     ],
+     "heldout-grace": [
+      false,
+      false
+     ],
+     "heldout-luis": [
+      false,
+      false
+     ],
+     "heldout-hannah": [
+      false,
+      true
+     ],
+     "heldout-ravi": [
+      false,
+      true
+     ],
+     "heldout-nina": [
+      false,
+      true
+     ]
+    },
+    "cost": {
+     "tokens": {
+      "agent": {
+       "input_tokens": 108461,
+       "output_tokens": 44467
+      },
+      "grader": {
+       "input_tokens": 124800,
+       "output_tokens": 33318
+      },
+      "analyst": {
+       "input_tokens": 3150,
+       "output_tokens": 826
+      }
+     },
+     "usd": {
+      "agent": 0.0330796,
+      "grader": 0.029139,
+      "analyst": 0.01456,
+      "total": 0.0767786
+     }
+    }
+   },
+   {
+    "report": {
+     "learn": "analyst",
+     "rounds": [
+      {
+       "round": 1,
+       "train": [
+        0,
+        3
+       ],
+       "heldout": [
+        0,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text",
+          "asks_a_question"
+         ]
+        },
+        "heldout-aisha": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject",
+          "asks_a_question"
+         ]
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question",
+          "tone"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "plain_text",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-daniel": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "plain_text",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-mei": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text",
+          "asks_a_question"
+         ]
+        },
+        "heldout-omar": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject",
+          "mentions_commitments",
+          "asks_a_question"
+         ]
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text",
+          "asks_a_question"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject",
+          "mentions_commitments",
+          "no_placeholders",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-ravi": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-nina": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        }
+       },
+       "tokens": {
+        "input_tokens": 9210,
+        "output_tokens": 3844
+       },
+       "heldout_tokens": {
+        "input_tokens": 20788,
+        "output_tokens": 10316
+       },
+       "failure_rates": {
+        "has_subject": 0.6666666666666666,
+        "within_length": 0.3333333333333333,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 1.0,
+        "plain_text": 0.0,
+        "signoff_names_sender": 1.0,
+        "asks_a_question": 1.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      },
+      {
+       "round": 2,
+       "train": [
+        3,
+        3
+       ],
+       "heldout": [
+        11,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-aisha": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ken": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-sofia": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-daniel": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-mei": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-omar": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-grace": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ravi": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-nina": {
+         "passed_first_try": true,
+         "failed": []
+        }
+       },
+       "tokens": {
+        "input_tokens": 6038,
+        "output_tokens": 2504
+       },
+       "heldout_tokens": {
+        "input_tokens": 24647,
+        "output_tokens": 10366
+       },
+       "failure_rates": {
+        "has_subject": 0.0,
+        "within_length": 0.0,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.0,
+        "plain_text": 0.0,
+        "signoff_names_sender": 0.0,
+        "asks_a_question": 0.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      }
+     ],
+     "changes": [
+      {
+       "round": 1,
+       "proposal": "/var/folders/75/r12nw0t12wddkzf77yv0n5hc0000gn/T/agent-loops-lfn1k7kc/proposal-round1.md",
+       "approved": true,
+       "issues": [
+        "no_placeholders, signoff_names_sender",
+        "asks_a_question, has_subject, within_length"
+       ],
+       "text": "Format every email like this: first line 'Subject: ...'; then the body of 120 words or fewer; include exactly one direct question about the next step; end with a sign-off ('Best,') and then the sender's name on its own line. Take the sender's name from the call notes. If the notes don't give one, sign as 'Sam'. Never leave bracketed placeholders such as [Your name]."
+      }
+     ],
+     "analyst_usage": {
+      "input_tokens": 1851,
+      "output_tokens": 659
+     },
+     "grader_usage": {
+      "input_tokens": 75827,
+      "output_tokens": 20323
+     }
+    },
+    "outcomes": {
+     "heldout-marcus": [
+      false,
+      true
+     ],
+     "heldout-aisha": [
+      false,
+      true
+     ],
+     "heldout-ken": [
+      false,
+      true
+     ],
+     "heldout-sofia": [
+      false,
+      true
+     ],
+     "heldout-daniel": [
+      false,
+      true
+     ],
+     "heldout-mei": [
+      false,
+      true
+     ],
+     "heldout-omar": [
+      false,
+      true
+     ],
+     "heldout-grace": [
+      false,
+      true
+     ],
+     "heldout-luis": [
+      false,
+      false
+     ],
+     "heldout-hannah": [
+      false,
+      true
+     ],
+     "heldout-ravi": [
+      false,
+      true
+     ],
+     "heldout-nina": [
+      false,
+      true
+     ]
+    },
+    "cost": {
+     "tokens": {
+      "agent": {
+       "input_tokens": 60683,
+       "output_tokens": 27030
+      },
+      "grader": {
+       "input_tokens": 75827,
+       "output_tokens": 20323
+      },
+      "analyst": {
+       "input_tokens": 1851,
+       "output_tokens": 659
+      }
+     },
+     "usd": {
+      "agent": 0.019583299999999998,
+      "grader": 0.0177442,
+      "analyst": 0.010292,
+      "total": 0.0476195
+     }
+    }
+   },
+   {
+    "report": {
+     "learn": "analyst",
+     "rounds": [
+      {
+       "round": 1,
+       "train": [
+        0,
+        3
+       ],
+       "heldout": [
+        0,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-aisha": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question",
+          "tone"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "plain_text",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-daniel": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text",
+          "asks_a_question"
+         ]
+        },
+        "heldout-mei": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text"
+         ]
+        },
+        "heldout-omar": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "plain_text",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text",
+          "asks_a_question"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-ravi": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-nina": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        }
+       },
+       "tokens": {
+        "input_tokens": 8781,
+        "output_tokens": 4072
+       },
+       "heldout_tokens": {
+        "input_tokens": 19408,
+        "output_tokens": 10954
+       },
+       "failure_rates": {
+        "has_subject": 0.0,
+        "within_length": 0.3333333333333333,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 1.0,
+        "plain_text": 0.0,
+        "signoff_names_sender": 1.0,
+        "asks_a_question": 1.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      },
+      {
+       "round": 2,
+       "train": [
+        3,
+        3
+       ],
+       "heldout": [
+        7,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-aisha": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-daniel": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject"
+         ]
+        },
+        "heldout-mei": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject"
+         ]
+        },
+        "heldout-omar": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject",
+          "mentions_commitments"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-hannah": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ravi": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject"
+         ]
+        },
+        "heldout-nina": {
+         "passed_first_try": true,
+         "failed": []
+        }
+       },
+       "tokens": {
+        "input_tokens": 5971,
+        "output_tokens": 2137
+       },
+       "heldout_tokens": {
+        "input_tokens": 29797,
+        "output_tokens": 11288
+       },
+       "failure_rates": {
+        "has_subject": 0.0,
+        "within_length": 0.0,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.0,
+        "plain_text": 0.0,
+        "signoff_names_sender": 0.0,
+        "asks_a_question": 0.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      }
+     ],
+     "changes": [
+      {
+       "round": 1,
+       "proposal": "/var/folders/75/r12nw0t12wddkzf77yv0n5hc0000gn/T/agent-loops-h12x5hf1/proposal-round1.md",
+       "approved": true,
+       "issues": [
+        "no_placeholders, signoff_names_sender",
+        "asks_a_question"
+       ],
+       "text": "Format rules for every email: - Sign off with a closing word and a real first name on the next line (e.g. 'Best,' then 'Sam'). Use the sender's name from the call notes; if none is given, sign as 'Sam'. Never write bracketed placeholders like [Your name]. - Include exactly one direct question about the next step (e.g. 'Does Thursday at 2pm work for a demo?') so the email invites a reply. - Keep the whole email to 120 words or fewer."
+      }
+     ],
+     "analyst_usage": {
+      "input_tokens": 1725,
+      "output_tokens": 687
+     },
+     "grader_usage": {
+      "input_tokens": 88526,
+      "output_tokens": 23376
+     }
+    },
+    "outcomes": {
+     "heldout-marcus": [
+      false,
+      true
+     ],
+     "heldout-aisha": [
+      false,
+      true
+     ],
+     "heldout-ken": [
+      false,
+      false
+     ],
+     "heldout-sofia": [
+      false,
+      true
+     ],
+     "heldout-daniel": [
+      false,
+      false
+     ],
+     "heldout-mei": [
+      false,
+      false
+     ],
+     "heldout-omar": [
+      false,
+      true
+     ],
+     "heldout-grace": [
+      false,
+      false
+     ],
+     "heldout-luis": [
+      false,
+      true
+     ],
+     "heldout-hannah": [
+      false,
+      true
+     ],
+     "heldout-ravi": [
+      false,
+      false
+     ],
+     "heldout-nina": [
+      false,
+      true
+     ]
+    },
+    "cost": {
+     "tokens": {
+      "agent": {
+       "input_tokens": 63957,
+       "output_tokens": 28451
+      },
+      "grader": {
+       "input_tokens": 88526,
+       "output_tokens": 23376
+      },
+      "analyst": {
+       "input_tokens": 1725,
+       "output_tokens": 687
+      }
+     },
+     "usd": {
+      "agent": 0.0206212,
+      "grader": 0.0205406,
+      "analyst": 0.01032,
+      "total": 0.051481799999999994
+     }
+    }
+   },
+   {
+    "report": {
+     "learn": "analyst",
+     "rounds": [
+      {
+       "round": 1,
+       "train": [
+        0,
+        3
+       ],
+       "heldout": [
+        0,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text",
+          "asks_a_question"
+         ]
+        },
+        "heldout-aisha": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-daniel": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-mei": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text",
+          "asks_a_question",
+          "tone"
+         ]
+        },
+        "heldout-omar": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "plain_text",
+          "asks_a_question"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "asks_a_question"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "asks_a_question"
+         ]
+        },
+        "heldout-ravi": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject",
+          "asks_a_question"
+         ]
+        },
+        "heldout-nina": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        }
+       },
+       "tokens": {
+        "input_tokens": 7893,
+        "output_tokens": 4001
+       },
+       "heldout_tokens": {
+        "input_tokens": 23176,
+        "output_tokens": 11399
+       },
+       "failure_rates": {
+        "has_subject": 0.3333333333333333,
+        "within_length": 0.0,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.6666666666666666,
+        "plain_text": 0.0,
+        "signoff_names_sender": 0.6666666666666666,
+        "asks_a_question": 1.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      },
+      {
+       "round": 2,
+       "train": [
+        1,
+        3
+       ],
+       "heldout": [
+        10,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-aisha": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ken": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-sofia": {
+         "passed_first_try": false,
+         "failed": [
+          "no_invented_facts",
+          "tone"
+         ]
+        },
+        "heldout-daniel": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-mei": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-omar": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-grace": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-luis": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-hannah": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments"
+         ]
+        },
+        "heldout-ravi": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-nina": {
+         "passed_first_try": true,
+         "failed": []
+        }
+       },
+       "tokens": {
+        "input_tokens": 5235,
+        "output_tokens": 4167
+       },
+       "heldout_tokens": {
+        "input_tokens": 15022,
+        "output_tokens": 11516
+       },
+       "failure_rates": {
+        "has_subject": 0.0,
+        "within_length": 0.0,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.0,
+        "plain_text": 0.6666666666666666,
+        "signoff_names_sender": 0.0,
+        "asks_a_question": 0.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.3333333333333333
+       }
+      },
+      {
+       "round": 3,
+       "train": [
+        2,
+        3
+       ],
+       "heldout": [
+        4,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-aisha": {
+         "passed_first_try": false,
+         "failed": [
+          "no_invented_facts"
+         ]
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "no_invented_facts"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": false,
+         "failed": [
+          "within_length",
+          "no_invented_facts",
+          "tone"
+         ]
+        },
+        "heldout-daniel": {
+         "passed_first_try": false,
+         "failed": [
+          "no_invented_facts"
+         ]
+        },
+        "heldout-mei": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-omar": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "no_invented_facts"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "no_invented_facts",
+          "tone"
+         ]
+        },
+        "heldout-ravi": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-nina": {
+         "passed_first_try": false,
+         "failed": [
+          "no_invented_facts"
+         ]
+        }
+       },
+       "tokens": {
+        "input_tokens": 5122,
+        "output_tokens": 3556
+       },
+       "heldout_tokens": {
+        "input_tokens": 29231,
+        "output_tokens": 13777
+       },
+       "failure_rates": {
+        "has_subject": 0.0,
+        "within_length": 0.0,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.0,
+        "plain_text": 0.0,
+        "signoff_names_sender": 0.0,
+        "asks_a_question": 0.0,
+        "no_invented_facts": 0.3333333333333333,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      }
+     ],
+     "changes": [
+      {
+       "round": 1,
+       "proposal": "/var/folders/75/r12nw0t12wddkzf77yv0n5hc0000gn/T/agent-loops-llqekftw/proposal-round1.md",
+       "approved": true,
+       "issues": [
+        "no_placeholders, signoff_names_sender",
+        "asks_a_question"
+       ],
+       "text": "Format every email as: a first line starting 'Subject:', the body, then a sign-off line (e.g. 'Best,') followed by the sender's name on the next line. Use the sender's name from the call notes; if none is given, sign off as 'Sam'. Never leave bracketed placeholders like [Your name]. Before the sign-off, ask the recipient exactly one direct question about the agreed next step (for example, proposing a specific time) so the email invites a reply."
+      },
+      {
+       "round": 2,
+       "proposal": "/var/folders/75/r12nw0t12wddkzf77yv0n5hc0000gn/T/agent-loops-llqekftw/proposal-round2.md",
+       "approved": true,
+       "issues": [
+        "plain_text"
+       ],
+       "text": "Write the email in plain text only. Do not use Markdown: no ** or * for emphasis, no # headings, no backticks. If you need a list, use plain hyphens or numbers on separate lines. Convey emphasis through word choice, not symbols."
+      }
+     ],
+     "analyst_usage": {
+      "input_tokens": 3109,
+      "output_tokens": 992
+     },
+     "grader_usage": {
+      "input_tokens": 132332,
+      "output_tokens": 36216
+     }
+    },
+    "outcomes": {
+     "heldout-marcus": [
+      false,
+      true
+     ],
+     "heldout-aisha": [
+      false,
+      false
+     ],
+     "heldout-ken": [
+      false,
+      false
+     ],
+     "heldout-sofia": [
+      false,
+      false
+     ],
+     "heldout-daniel": [
+      false,
+      false
+     ],
+     "heldout-mei": [
+      false,
+      true
+     ],
+     "heldout-omar": [
+      false,
+      true
+     ],
+     "heldout-grace": [
+      false,
+      false
+     ],
+     "heldout-luis": [
+      false,
+      false
+     ],
+     "heldout-hannah": [
+      false,
+      false
+     ],
+     "heldout-ravi": [
+      false,
+      true
+     ],
+     "heldout-nina": [
+      false,
+      false
+     ]
+    },
+    "cost": {
+     "tokens": {
+      "agent": {
+       "input_tokens": 85679,
+       "output_tokens": 48416
+      },
+      "grader": {
+       "input_tokens": 132332,
+       "output_tokens": 36216
+      },
+      "analyst": {
+       "input_tokens": 3109,
+       "output_tokens": 992
+      }
+     },
+     "usd": {
+      "agent": 0.032775900000000004,
+      "grader": 0.0313412,
+      "analyst": 0.016138,
+      "total": 0.0802551
+     }
+    }
+   },
+   {
+    "report": {
+     "learn": "analyst",
+     "rounds": [
+      {
+       "round": 1,
+       "train": [
+        0,
+        3
+       ],
+       "heldout": [
+        0,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text",
+          "asks_a_question"
+         ]
+        },
+        "heldout-aisha": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "plain_text",
+          "signoff_names_sender"
+         ]
+        },
+        "heldout-daniel": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text",
+          "asks_a_question"
+         ]
+        },
+        "heldout-mei": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-omar": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text",
+          "asks_a_question",
+          "tone"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "no_placeholders",
+          "asks_a_question"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "no_placeholders",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        },
+        "heldout-ravi": {
+         "passed_first_try": false,
+         "failed": [
+          "asks_a_question"
+         ]
+        },
+        "heldout-nina": {
+         "passed_first_try": false,
+         "failed": [
+          "no_placeholders",
+          "signoff_names_sender",
+          "asks_a_question"
+         ]
+        }
+       },
+       "tokens": {
+        "input_tokens": 8957,
+        "output_tokens": 4665
+       },
+       "heldout_tokens": {
+        "input_tokens": 20228,
+        "output_tokens": 10502
+       },
+       "failure_rates": {
+        "has_subject": 0.0,
+        "within_length": 0.3333333333333333,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 1.0,
+        "plain_text": 0.3333333333333333,
+        "signoff_names_sender": 1.0,
+        "asks_a_question": 1.0,
+        "no_invented_facts": 0.0,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      },
+      {
+       "round": 2,
+       "train": [
+        2,
+        3
+       ],
+       "heldout": [
+        7,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-aisha": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ken": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-sofia": {
+         "passed_first_try": false,
+         "failed": [
+          "plain_text"
+         ]
+        },
+        "heldout-daniel": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject",
+          "no_invented_facts"
+         ]
+        },
+        "heldout-mei": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-omar": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments",
+          "no_invented_facts"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-ravi": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-nina": {
+         "passed_first_try": false,
+         "failed": [
+          "no_invented_facts"
+         ]
+        }
+       },
+       "tokens": {
+        "input_tokens": 6765,
+        "output_tokens": 2748
+       },
+       "heldout_tokens": {
+        "input_tokens": 20894,
+        "output_tokens": 10631
+       },
+       "failure_rates": {
+        "has_subject": 0.3333333333333333,
+        "within_length": 0.0,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.0,
+        "plain_text": 0.0,
+        "signoff_names_sender": 0.0,
+        "asks_a_question": 0.0,
+        "no_invented_facts": 0.3333333333333333,
+        "clear_commitments": 0.0,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      },
+      {
+       "round": 3,
+       "train": [
+        1,
+        3
+       ],
+       "heldout": [
+        3,
+        12
+       ],
+       "heldout_calls": {
+        "heldout-marcus": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-aisha": {
+         "passed_first_try": false,
+         "failed": [
+          "no_invented_facts"
+         ]
+        },
+        "heldout-ken": {
+         "passed_first_try": false,
+         "failed": [
+          "no_invented_facts",
+          "tone"
+         ]
+        },
+        "heldout-sofia": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-daniel": {
+         "passed_first_try": false,
+         "failed": [
+          "no_invented_facts"
+         ]
+        },
+        "heldout-mei": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject",
+          "no_invented_facts",
+          "clear_commitments"
+         ]
+        },
+        "heldout-omar": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments"
+         ]
+        },
+        "heldout-grace": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject",
+          "mentions_commitments",
+          "no_invented_facts",
+          "tone"
+         ]
+        },
+        "heldout-luis": {
+         "passed_first_try": false,
+         "failed": [
+          "mentions_commitments"
+         ]
+        },
+        "heldout-hannah": {
+         "passed_first_try": false,
+         "failed": [
+          "has_subject",
+          "mentions_commitments",
+          "no_invented_facts"
+         ]
+        },
+        "heldout-ravi": {
+         "passed_first_try": true,
+         "failed": []
+        },
+        "heldout-nina": {
+         "passed_first_try": false,
+         "failed": [
+          "no_invented_facts"
+         ]
+        }
+       },
+       "tokens": {
+        "input_tokens": 10017,
+        "output_tokens": 3914
+       },
+       "heldout_tokens": {
+        "input_tokens": 27668,
+        "output_tokens": 12604
+       },
+       "failure_rates": {
+        "has_subject": 0.3333333333333333,
+        "within_length": 0.0,
+        "mentions_commitments": 0.0,
+        "no_placeholders": 0.0,
+        "plain_text": 0.0,
+        "signoff_names_sender": 0.0,
+        "asks_a_question": 0.0,
+        "no_invented_facts": 0.6666666666666666,
+        "clear_commitments": 0.3333333333333333,
+        "next_step": 0.0,
+        "tone": 0.0
+       }
+      }
+     ],
+     "changes": [
+      {
+       "round": 1,
+       "proposal": "/var/folders/75/r12nw0t12wddkzf77yv0n5hc0000gn/T/agent-loops-3lxu1mca/proposal-round1.md",
+       "approved": true,
+       "issues": [
+        "no_placeholders, signoff_names_sender",
+        "asks_a_question"
+       ],
+       "text": "Sign every email as Sam: end with a closing like 'Best,' and then 'Sam' on its own line. Never leave bracketed placeholders such as [Your name]; if a detail is missing, leave it out or phrase around it. Before the sign-off, ask the recipient exactly one direct question about the next step (for example, proposing a time and asking if it works) so the email invites a reply."
+      },
+      {
+       "round": 2,
+       "proposal": "/var/folders/75/r12nw0t12wddkzf77yv0n5hc0000gn/T/agent-loops-3lxu1mca/proposal-round2.md",
+       "approved": false,
+       "issues": [],
+       "text": ""
+      }
+     ],
+     "analyst_usage": {
+      "input_tokens": 3191,
+      "output_tokens": 1030
+     },
+     "grader_usage": {
+      "input_tokens": 134843,
+      "output_tokens": 37893
+     }
+    },
+    "outcomes": {
+     "heldout-marcus": [
+      false,
+      true
+     ],
+     "heldout-aisha": [
+      false,
+      false
+     ],
+     "heldout-ken": [
+      false,
+      false
+     ],
+     "heldout-sofia": [
+      false,
+      true
+     ],
+     "heldout-daniel": [
+      false,
+      false
+     ],
+     "heldout-mei": [
+      false,
+      false
+     ],
+     "heldout-omar": [
+      false,
+      false
+     ],
+     "heldout-grace": [
+      false,
+      false
+     ],
+     "heldout-luis": [
+      false,
+      false
+     ],
+     "heldout-hannah": [
+      false,
+      false
+     ],
+     "heldout-ravi": [
+      false,
+      true
+     ],
+     "heldout-nina": [
+      false,
+      false
+     ]
+    },
+    "cost": {
+     "tokens": {
+      "agent": {
+       "input_tokens": 94529,
+       "output_tokens": 45064
+      },
+      "grader": {
+       "input_tokens": 134843,
+       "output_tokens": 37893
+      },
+      "analyst": {
+       "input_tokens": 3191,
+       "output_tokens": 1030
+      }
+     },
+     "usd": {
+      "agent": 0.031984900000000004,
+      "grader": 0.0324308,
+      "analyst": 0.016682,
+      "total": 0.08109770000000001
+     }
+    }
+   }
+  ]
+ },
+ "bootstrap": {
+  "calls": 12,
+  "samples": 2000,
+  "seed": 42,
+  "effect": {
+   "lessons": {
+    "point": 0.7833333333333333,
+    "ci95": [
+     0.55,
+     0.95
+    ]
+   },
+   "analyst": {
+    "point": 0.5,
+    "ci95": [
+     0.25,
+     0.7666666666666667
+    ]
+   }
+  },
+  "analyst_minus_lessons": {
+   "point": -0.2833333333333333,
+   "ci95": [
+    -0.55,
+    0.016666666666666607
+   ]
+  }
+ }
+}
