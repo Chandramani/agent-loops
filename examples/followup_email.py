@@ -217,7 +217,56 @@ HELDOUT_CALLS = [
                "priced in. Sam to send a renewal quote with the add-on by Friday. Ken out of "
                "office 2-6 June."),
      "must_mention": ["renewal quote", "analytics", "Friday", "30 June"]},
+    # Nine more, so held-out results rest on twelve calls rather than three.
+    {"id": "heldout-sofia", "contact": "Sofia", "seller": "Sam",
+     "notes": ("Sofia Reyes, Head of RevOps, Stark Logistics. Evaluating us vs two others, "
+               "decision by 28 February. Wants a sandbox to test the Salesforce sync. Sam to set "
+               "up the sandbox by Tuesday. Sofia to share their field mapping doc."),
+     "must_mention": ["sandbox", "Tuesday", "28 February", "field mapping"]},
+    {"id": "heldout-daniel", "contact": "Daniel", "seller": "Sam",
+     "notes": ("Daniel Okafor, Procurement, Wayne Retail. Redlines on the MSA - liability cap "
+               "and auto-renewal clause. Sam to get legal's response by 10 March. Signature "
+               "target 31 March. 200 seats agreed."),
+     "must_mention": ["liability cap", "auto-renewal", "10 March", "31 March", "200 seats"]},
+    {"id": "heldout-mei", "contact": "Mei", "seller": "Sam",
+     "notes": ("Mei Lin, Director of Enablement, Cyberdyne. Champion. Deal stalled - new CFO "
+               "reviewing all spend. Mei to get 20 min with the CFO in the next two weeks. Sam "
+               "to send a one-page ROI summary by Thursday for that meeting."),
+     "must_mention": ["CFO", "ROI summary", "Thursday", "two weeks"]},
+    {"id": "heldout-omar", "contact": "Omar", "seller": "Sam",
+     "notes": ("Omar Haddad, CISO, Soylent. Security review: needs SOC 2 report and pen test "
+               "summary. Sam to send both under NDA by Monday. Omar's team review takes about "
+               "three weeks. Follow-up call 18 April."),
+     "must_mention": ["SOC 2", "pen test", "NDA", "Monday", "18 April"]},
+    {"id": "heldout-grace", "contact": "Grace", "seller": "Sam",
+     "notes": ("Grace Kim, VP Sales, Massive Dynamic. Current customer, 80 seats. Wants to add "
+               "the APAC team, about 40 more. Sam to send an expansion quote by Wednesday. Grace "
+               "to confirm the APAC start date."),
+     "must_mention": ["APAC", "40", "expansion quote", "Wednesday", "80 seats"]},
+    {"id": "heldout-luis", "contact": "Luis", "seller": "Sam",
+     "notes": ("Luis Moreno, Sales Ops, Vandelay. Call with Luis and his manager Priyanka Rao. "
+               "Rollout planned in two waves: 1 May and 1 July. Training materials needed in "
+               "Spanish. Sam to check Spanish availability and reply by Friday."),
+     "must_mention": ["Priyanka Rao", "1 May", "1 July", "Spanish", "Friday"]},
+    {"id": "heldout-hannah", "contact": "Hannah", "seller": "Sam",
+     "notes": ("Hannah Weber, Enablement Manager, Tyrell. Renewal 15 August, price going up "
+               "8%. Hannah unhappy, wants usage data to justify it. Sam to pull the usage report "
+               "by end of week."),
+     "must_mention": ["15 August", "8%", "usage report", "end of week"]},
+    {"id": "heldout-ravi", "contact": "Ravi", "seller": "Sam",
+     "notes": ("Ravi Patel, CRO, Oscorp. Exploratory, no timeline yet. Interested in coaching "
+               "and call scoring. Wants a demo for his managers. Sam to send three demo slots "
+               "for next week."),
+     "must_mention": ["coaching", "call scoring", "demo", "next week"]},
+    {"id": "heldout-nina", "contact": "Nina", "seller": "Sam",
+     "notes": ("Nina Petrova, Marketing Ops, Gringotts. Our champion Ben is leaving end of "
+               "month. Nina taking over the project. Kickoff 5 June stays. Sam to send Nina the "
+               "project plan and Ben's notes by Tuesday."),
+     "must_mention": ["Ben", "5 June", "project plan", "Tuesday"]},
 ]
+
+# Offline runs use the first three: the scripted worker only has emails for those.
+OFFLINE_HELDOUT = HELDOUT_CALLS[:3]
 
 
 def build_task(payload: dict) -> dict:
@@ -334,7 +383,7 @@ def run(argv: list[str] | None = None) -> dict:
                                                      escalate=escalate)
 
     return run_rounds(
-        work=work, train=CALLS, holdout=[] if args.no_holdout else HELDOUT_CALLS, start=start,
+        work=work, train=CALLS, holdout=[] if args.no_holdout else (OFFLINE_HELDOUT if args.offline else HELDOUT_CALLS), start=start,
         checks=checks, learn_mode=args.learn, lessons_file=lessons_file,
         instructions_file=instructions_file, grade=grade, rounds=args.rounds,
         min_runs=args.min_runs, patience=args.patience,

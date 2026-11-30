@@ -151,11 +151,33 @@ Result: 171 of 171 verdicts agreed with the labels across three runs of 19 examp
 ## Comparing the two ways of learning
 
 ```
-python -m examples.compare_learning                        # follow-up emails
+python -m examples.compare_learning                        # one run of each mode
+python -m examples.compare_learning --repeats 5 --patience 9 --output results/learning-comparison.json
 python -m examples.compare_learning --example assistant    # the personal assistant
 ```
 
-This runs the example once with pre-written lessons and once with the analyst (proposals auto-approved), and prints each round's first-try pass rate on the training requests and on the held-out ones, with tokens.
+This runs the example with pre-written lessons and with the analyst (proposals auto-approved), and prints each round's first-try pass rate on the training requests and on the held-out ones, with tokens and cost. With `--repeats N` each mode runs N times; each run's learning effect is its last round's held-out first-try rate minus its first round's (round 1 runs before any learning, so it's the run's own control), and intervals come from a bootstrap over held-out calls and runs.
+
+### Result: 5 runs of each, 12 held-out calls
+
+Haiku 5.5 as agent and grader, Sonnet 5.5 as analyst, 3 training calls, 12 held-out calls, 3 rounds. Full results: [results/learning-comparison.md](results/learning-comparison.md).
+
+| Learning | Runs | Held-out first try, round 1 | After one learning step | Last round | Learning effect (95% interval) | Cost per run |
+|---|---:|---:|---:|---:|---:|---:|
+| Pre-written lessons | 5 | 0% | 70% | 78% | +78% [+55%, +95%] | $0.064 |
+| Analyst | 5 | 0% | 70% | 50% | +50% [+25%, +77%] | $0.067 |
+
+Analyst minus lessons: **−28% [−55%, +2%]**. The whole comparison cost $0.66.
+
+- **Both ways of learning carry over to calls they never saw.** The held-out first-try rate rose from 0% to 50–78%. Round 1 fails everywhere because the starting instructions never ask for a closing question.
+- **After one learning step they're level** (70% each). The gap opens later, and at 95% it isn't clear: the interval only just reaches zero. Treat it as a lean towards lessons, not a verdict.
+- **The analyst's example taught the agent to invent facts.** Four of its five first edits told the agent to propose a specific time, two with the example "Does Thursday work for a quick call?". The agent then proposed days the notes never mention, most often Thursday. Invented facts failed 15 held-out emails in the analyst's last rounds, against 1 with lessons. The guardrails check the evidence behind an edit, not what its examples will teach, so a person reviewing `proposal.md` should read examples as instructions.
+- **The analyst fixes what failed, not what will.** Every lessons run added the subject-line lesson. Three of the analyst's five edits didn't mention a subject line, and `has_subject` failed 11 held-out emails in its last rounds, against 0 with lessons.
+- **Rounds are noisy on their own.** Two analyst runs fell from 7/12 to 5/12 and 3/12 with no change to the instructions at all. One run of each mode, as below, can't tell the methods apart.
+- **The cost is about the same.** The analyst's Sonnet calls add about $0.015 a run, and fewer retries offset them.
+- One caveat on fairness: lessons mode decides whether to retire a quiet lesson by testing on the held-out calls, so held-out calls inform those decisions. Three lessons were retired across the five lessons runs. A cleaner comparison would use a separate validation set for retirement.
+
+### Earlier single runs
 
 First live runs on Haiku, as first-try passes per round (training | held-out):
 
@@ -169,7 +191,7 @@ First live runs on Haiku, as first-try passes per round (training | held-out):
 
 What these runs show:
 
-- **Both methods improve the training requests after one round, and neither reliably improves the held-out ones.** The first analyst run reached 2/3 on held-out calls, which looked like better generalisation. The second run stayed at 0/3, so it was noise.
+- **With 3 held-out calls, neither method reliably improved them.** The first analyst run reached 2/3 on held-out calls, which looked like better generalisation. The second run stayed at 0/3, so it was noise. The 5-run comparison above, on 12 held-out calls and a steadier grader, is the result to rely on.
 - **The model-graded criteria cause most failures, and their verdicts vary.** The same kind of email passes `next_step` in one round and fails it in the next. With 3 held-out requests, one changed verdict moves the rate by a third. Telling the two methods apart would take more requests and more runs.
 - **The analyst writes one edit that fits the instructions; lessons add one line per check.** The analyst's edits read better and cover causes shared by several checks. In one run, its edit also covered issues its guardrail had rejected. The code checks the evidence behind each issue but can't check what the proposed text says, so the person approving `proposal.md` is the real control.
 - **Regression alerts fire on both methods,** for example `has_subject` after lessons, and `within_length` and `clear_commitments` after an analyst edit.
