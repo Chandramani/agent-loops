@@ -216,7 +216,11 @@ CHECKS = [
 RUBRIC = [
     Criterion("brief_actionable",
               "Beyond listing items, the brief tells Sam what to do or prepare for any item that "
-              "needs it, and points out anything that clashes or is tight on time.",
+              "needs it, with advice specific to that item (the same generic line on every item "
+              "doesn't count). It must flag any real clash: items at overlapping times, or a due "
+              "task with no free time to do it in. If nothing clashes, it needn't say so. An unknown "
+              "meeting length is not a clash, and suggesting a likely slot for a task ('after the "
+              "morning meeting') is good advice, not a mistake.",
               "In a brief, add what Sam should do or prepare for each item that needs it, and flag "
               "clashes or tight timing.",
               applies=lambda task: "brief" in task["expect"]),

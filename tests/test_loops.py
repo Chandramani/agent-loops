@@ -281,6 +281,19 @@ class ExampleCheckTests(unittest.TestCase):
             self.assertIn(fact, message)
         self.assertNotIn("Regards", message)
 
+    def test_signoff_names_sender(self):
+        from examples.followup_email import CALLS, CHECKS, SCRIPTED_EMAILS, build_task
+        check = next(c for c in CHECKS if c.name == "signoff_names_sender")
+        task = build_task(CALLS[0])
+        self.assertEqual(check.test(task, SCRIPTED_EMAILS["Priya"]), "")
+        self.assertEqual(check.test(task, "Subject: x\n\nHi Priya,\n\nThanks.\n\nBest regards, Sam"), "")
+        bare = SCRIPTED_EMAILS["Priya"].replace("Best,\nSam", "Best regards")
+        self.assertIn("Sam", check.test(task, bare))
+        # A name earlier in the body doesn't count: it must be in the closing lines.
+        body_only = "Subject: x\n\nHi Priya, Sam here.\n\nOne\n\nTwo\n\nThree\n\nBest regards"
+        self.assertNotEqual(check.test(task, body_only), "")
+        self.assertFalse(check.applies({**task, "seller": ""}))
+
 
 def _has(module):
     import importlib.util
@@ -388,6 +401,18 @@ def text_reply(payload, usage=None):
 
 
 class RubricTests(unittest.TestCase):
+    def test_repeated_grader_runs_trust_only_stable_criteria(self):
+        from examples.grader_eval import repeated
+        first = {"agreement": {"a": (6, 6), "b": (5, 6)},
+                 "disagreements": [{"example": "x", "criterion": "b"}]}
+        second = {"agreement": {"a": (6, 6), "b": (4, 6)},
+                  "disagreements": [{"example": "x", "criterion": "b"},
+                                    {"example": "y", "criterion": "b"}]}
+        result = repeated([first, second])
+        self.assertEqual(result["trusted"], {"a": True, "b": False})  # b dipped below 5/6 once
+        self.assertEqual(result["unstable"], [("y", "b")])  # x was wrong both times: stable, not flaky
+        self.assertEqual(result["runs"]["b"], [(5, 6), (4, 6)])
+
     def setUp(self):
         from agent_loops.rubric import Criterion
         self.criteria = [Criterion("clear", "Is it clear?", "Be clear."),
@@ -445,6 +470,9 @@ class RubricTests(unittest.TestCase):
         request = client.requests[0]
         self.assertEqual(request["model"], "claude-haiku-5-5")
         self.assertEqual(request["output_config"]["format"]["schema"]["required"], ["clear"])
+        # The grader reasons before it decides: "reasoning" is the first field it writes.
+        verdict = request["output_config"]["format"]["schema"]["properties"]["clear"]
+        self.assertEqual(list(verdict["properties"]), ["reasoning", "pass", "gap"])
         self.assertIn("<rubric>", request["messages"][0]["content"])
         self.assertEqual((grade.calls, grade.usage), (1, {"input_tokens": 50, "output_tokens": 10}))
 
